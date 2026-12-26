@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vadodara Precision Engineers — Web Mini ERP</title>
+  <style>
+    :root {
+      --navy: #1F4E79;
+      --navy-dark: #153654;
+      --steel: #2E75B6;
+      --steel-light: #EAF2F8;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --border: #D5DCE4;
+      --text: #1E293B;
+      --muted: #5A6B7D;
+      --success: #1B7F5C;
+      --success-bg: #E6F4EF;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --radius: 8px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, var(--steel) 100%);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 11.5px; opacity: 0.92; margin-top: 2px; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .vpe-logo { height: 48px; width: auto; flex-shrink: 0; border-radius: 6px; background: #fff; padding: 2px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge-header {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--steel); color: #fff; }
+    .btn-primary:hover { background: var(--navy); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #146347; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991B1B; }
+    .btn-warn { background: #D97706; color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--steel-light); }
+    .btn-backup { background: #F59E0B; color: #111827; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    .app-shell { display: flex; min-height: calc(100vh - 64px); }
+    .sidebar {
+      width: 245px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 12px 10px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-btn span.hi { font-size: 11px; font-weight: 400; color: var(--muted); }
+    .nav-btn:hover { background: var(--steel-light); }
+    .nav-btn.active { background: var(--navy); color: #fff; }
+    .nav-btn.active span.hi { color: rgba(255, 255, 255, 0.85); }
+
+    .main-content { flex: 1; padding: 18px; overflow-x: hidden; max-width: 100%; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 19px; color: var(--navy); }
+    .section-head small { color: var(--muted); font-size: 12.5px; display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--steel);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.ok { border-top-color: var(--success); }
+    .kpi-card.warn { border-top-color: #D97706; }
+    .kpi-card.danger { border-top-color: var(--danger); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-label .hi { display: block; font-weight: 400; font-size: 11px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stage-pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .stage-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--steel);
+      border-radius: 7px;
+      padding: 9px 11px;
+      background: #FAFCFF;
+    }
+    .stage-box.done { border-left-color: var(--success); background: #F4FBF8; }
+    .stage-box.active-stage { border-left-color: #D97706; background: #FFFDF5; }
+    .stage-title { font-size: 12px; font-weight: 700; color: var(--navy); }
+    .stage-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 4px; }
+    .prog-track { width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--steel)); border-radius: 999px; }
+    .prog-fill.done { background: var(--success); }
+
+    .subcard-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .subcard-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--steel);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .subcard-pill.active { background: var(--navy); color: #fff; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #BDC8D4;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #FFFDF0;
+      color: var(--text);
+    }
+    .form-group input[readonly] { background: #F1F5F9; color: var(--navy); font-weight: 700; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; vertical-align: middle; }
+    th { background: var(--navy); color: #fff; font-weight: 600; white-space: nowrap; font-size: 11.5px; }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    tbody tr:hover { background: var(--steel-light); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; }
+
+    .status { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .status-ok { background: var(--success-bg); color: var(--success); }
+    .status-warn { background: var(--warning-bg); color: var(--warning); }
+    .status-danger { background: var(--danger-bg); color: var(--danger); }
+    .status-info { background: var(--steel-light); color: var(--navy); }
+
+    .lock-box {
+      background: #FFFBEB;
+      border: 1px solid #F59E0B;
+      border-radius: var(--radius);
+      padding: 16px;
+      max-width: 540px;
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 500; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: var(--radius); max-width: 640px; width: 100%; padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.28); }
+
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy-dark); color: #fff;
+      padding: 11px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22); z-index: 9999; opacity: 0; pointer-events: none;
+      transform: translateY(10px); transition: all 0.25s ease; max-width: 380px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--success); }
+    #toast.error { background: var(--danger); }
+
+    .a4-sheet {
+      background: #fff; border: 1px solid #94A3B8; padding: 16px;
+      margin: 12px auto; max-width: 210mm; color: #000; box-shadow: var(--shadow);
+    }
+    .a4-title-bar {
+      background: var(--navy); color: #fff; padding: 9px 13px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .a4-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
+    .a4-table th, .a4-table td { border: 1px solid #334155; padding: 5px 7px; color: #000; }
+    .a4-table th { background: #E2E8F0; color: #0F172A; }
+    .tag-box { border: 2px solid #000; margin-bottom: 14px; }
+    .tag-header-red { background: #B91C1C; color: #fff; padding: 8px 12px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; }
+    .tag-header-green { background: #15803D; color: #fff; padding: 8px 12px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; }
+    .tag-body { padding: 10px; }
+    .sig-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; text-align: center; font-size: 11.5px; }
+    .sig-line { border-top: 1px solid #000; padding-top: 3px; font-weight: 600; }
+
+    @media (max-width: 820px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; gap: 6px; padding: 8px; }
+      .nav-btn { width: auto; min-width: 155px; margin-bottom: 0; }
+    }
+    @media print {
+      body { background: #fff !important; }
+      .app-header, .sidebar, .no-print, #toast, .modal-backdrop { display: none !important; }
+      .main-content { padding: 0 !important; }
+      .tab-panel { display: none !important; }
+      #tab-print.active { display: block !important; }
+      .a4-sheet { border: none !important; box-shadow: none !important; margin: 0 !important; padding: 6mm !important; max-width: 100% !important; page-break-after: always; }
+      .a4-sheet:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand brand-row">
+      <svg class="vpe-logo" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-label="Vadodara Precision Engineers Logo">
+        <defs>
+          <radialGradient id="vpeMintGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="65%" stop-color="#DDF0E6" />
+            <stop offset="100%" stop-color="#B5DCC7" />
+          </radialGradient>
+        </defs>
+        <rect width="220" height="120" rx="8" fill="#FFFFFF" />
+        <!-- Circular mint emblem -->
+        <circle cx="64" cy="64" r="42" fill="url(#vpeMintGrad)" stroke="#A7D4BC" stroke-width="3" />
+        <!-- Top slogan -->
+        <text x="64" y="16" text-anchor="middle" fill="#111827" font-family="Georgia, serif" font-size="8.5" font-weight="700" letter-spacing="0.5">QUALITY PAR EXCELLENCE</text>
+        <!-- Stylized VPE monogram -->
+        <text x="27" y="88" fill="#003E73" font-family="Georgia, serif" font-size="50" font-weight="700">V</text>
+        <text x="53" y="72" fill="#003E73" font-family="Georgia, serif" font-size="56" font-style="italic" font-weight="700">P</text>
+        <text x="48" y="95" fill="#003E73" stroke="#FFFFFF" stroke-width="2" paint-order="stroke" font-family="Georgia, serif" font-size="30" font-style="italic" font-weight="800">E</text>
+        <!-- Company Name -->
+        <text x="116" y="56" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Vadodara</text>
+        <text x="112" y="76" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Precision</text>
+        <text x="108" y="96" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Engineers</text>
+      </svg>
+      <div>
+        <h1>Vadodara Precision Engineers — Web Mini ERP</h1>
+        <p>Plots E-104, 105, 106, Savli G.I.D.C., Manjusar, Vadodara, Gujarat &nbsp;|&nbsp; वडोदरा प्रिसिजन इंजीनियर्स</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge-header" id="headerMonthBadge">M-1: NOV 2026 (39 CAT Nos.)</span>
+      <span class="badge-header" id="adminStatusBadge">Admin: LOCKED 🔒</span>
+      <button class="btn btn-backup" onclick="downloadBackup()">⬇ Backup JSON</button>
+      <button class="btn btn-success btn-sm" onclick="downloadStockAuditCSV()">⬇ Stock Audit CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="downloadAuditCSV()">⬇ Audit CSV</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="ERP Navigation">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+        1. Dashboard & Trace <span class="hi">डैशबोर्ड व ट्रेसबिलिटी</span>
+      </button>
+      <button class="nav-btn" data-tab="inward" onclick="switchTab('inward', this)">
+        2. Inward & FIFO Split <span class="hi">आवक व FIFO स्प्लिट</span>
+      </button>
+      <button class="nav-btn" data-tab="prod" onclick="switchTab('prod', this)">
+        3. Job-Card Prod Entry <span class="hi">जॉब कार्ड उत्पादन</span>
+      </button>
+      <button class="nav-btn" data-tab="dispatch" onclick="switchTab('dispatch', this)">
+        4. Dispatch & M-1 <span class="hi">डिस्पैच व M-1</span>
+      </button>
+      <button class="nav-btn" data-tab="consumption" onclick="switchTab('consumption', this)">
+        5. Auto Consumption <span class="hi">स्वतः खपत व स्टॉक</span>
+      </button>
+      <button class="nav-btn" data-tab="admin" onclick="switchTab('admin', this)">
+        6. Routing & Admin <span class="hi">रूटिंग व एडमिन</span>
+      </button>
+      <button class="nav-btn" data-tab="print" onclick="switchTab('print', this)">
+        7. Printable A4 Forms <span class="hi">प्रिंटेबल A4 कार्ड</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- 1. DASHBOARD & TRACEABILITY -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="section-head">
+          <div>
+            <h2>Executive Dashboard, Storage & Lot Traceability / डैशबोर्ड</h2>
+            <small>Select a CAT No. to view live sub-component stages; monitor RM &amp; Child Part storage; run forward/backward FIFO trace.</small>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:12px;font-weight:700;color:var(--navy);">CAT No.:</label>
+            <select id="dashCatSelect" onchange="renderDashboardCatTracker()" style="padding:7px 10px;border:1px solid var(--steel);border-radius:6px;min-width:250px;font-weight:600;"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="dashboardKPIs"></div>
+
+        <div class="card">
+          <h3>
+            <span>Live Sub-Component Stage Tracker — <span id="dashCatTitle"></span></span>
+            <span id="dashCatGroupBadge" class="status status-info"></span>
+          </h3>
+          <div id="dashCatMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+          <div class="subcard-pills" id="dashSubcardPills"></div>
+          <div class="stage-pipeline" id="dashStagePipeline"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+          <h3 id="dispatchMonthHeading">M-1 NOV 2026 Summary (All 39 SKUs) — Editable Monthly Targets</h3>
+          <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Lot Code</th><th>Parent</th><th>Spec</th><th class="num">Rem. Qty</th><th>Status</th></tr>
+                </thead>
+                <tbody id="dashRmStorageTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Child Part Storage & Low-Stock Alerts / चाइल्ड पार्ट भंडार</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Code</th><th>Description</th><th class="num">Balance</th><th class="num">M-1 Need</th><th>Status</th></tr>
+                </thead>
+                <tbody id="dashChildStorageTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Forward &amp; Backward Material Traceability / ट्रेसबिलिटी खोज</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input type="text" id="traceQuery" placeholder="Search Lot Code (SHA_12/26/03_D19EN1A), Parent, -A/-H1, TC No., or CAT No..." oninput="renderTraceability()" style="flex:1;min-width:260px;padding:8px 10px;border:1px solid var(--steel);border-radius:6px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Direction</th><th>Lot / Ref Code</th><th>Parent / TC</th><th>CAT / Sub-Card</th><th class="num">Qty</th><th>Details</th></tr>
+              </thead>
+              <tbody id="traceTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. COMBINED RM & CHILD PART INWARD + FIFO BIFURCATION -->
+      <section id="tab-inward" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>Raw Material &amp; Child Part Inward + FIFO Bifurcation / आवक व स्प्लिट</h2>
+            <small>Auto-generates <span class="mono">SUP_MM/YY/SEQ_RMSPEC</span> (display) and <span class="mono">safeKey</span> (export/file safe). Split any open lot into <span class="mono">-A, -B, -H1, -R1</span>.</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Raw Material GRN (FIFO Code Generator)</h3>
+            <form onsubmit="handleRmInwardSubmit(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Supplier *</label>
+                  <select id="rmSupplierCode" onchange="previewLotCode()" required></select>
+                </div>
+                <div class="form-group">
+                  <label>GRN Date *</label>
+                  <input type="date" id="rmDate" onchange="previewLotCode()" required />
+                </div>
+                <div class="form-group">
+                  <label>RM Size / Grade Code *</label>
+                  <input type="text" id="rmSpecCode" value="D19EN1A" oninput="previewLotCode()" required />
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <input type="text" id="rmDesc" value="Dia 19 EN1A Round Bar" />
+                </div>
+                <div class="form-group">
+                  <label>TC No. *</label>
+                  <input type="text" id="rmTC" placeholder="TC-2026-88" required />
+                </div>
+                <div class="form-group">
+                  <label>Received Qty *</label>
+                  <input type="number" id="rmQty" min="0.1" step="0.1" required />
+                </div>
+                <div class="form-group" style="grid-column:span 2;">
+                  <label>Auto-Generated FIFO Lot Code Preview (Display / SafeKey)</label>
+                  <input type="text" id="rmCodePreview" readonly />
+                </div>
+                <div><button type="submit" class="btn btn-primary" style="width:100%;">+ Log RM GRN</button></div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Lot Bifurcation (Split Code Mid-Process)</h3>
+            <form onsubmit="handleBifurcateSubmit(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Parent Open Lot *</label>
+                  <select id="bifParentLot" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Suffix Type *</label>
+                  <select id="bifSuffix">
+                    <option value="A">-A (Cut / Sub-Lot A)</option>
+                    <option value="B">-B (Cut / Sub-Lot B)</option>
+                    <option value="H1">-H1 (Hold Lot)</option>
+                    <option value="R1">-R1 (Rework Lot)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Split Qty *</label>
+                  <input type="number" id="bifQty" min="0.1" step="0.1" required />
+                </div>
+                <div class="form-group">
+                  <label>Reason / Job Ref *</label>
+                  <input type="text" id="bifReason" placeholder="Bandsaw frame cut / QC hold" required />
+                </div>
+                <div><button type="submit" class="btn btn-warn" style="width:100%;">✂ Bifurcate Lot</button></div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Child Part Receiving Entry / चाइल्ड पार्ट प्राप्ति</h3>
+          <form onsubmit="handleChildInwardSubmit(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Child Part Code *</label><input type="text" id="cpCode" list="childPartDatalist" placeholder="CL50017OOO1" required /></div>
+              <div class="form-group"><label>Description *</label><input type="text" id="cpDesc" placeholder="Winding Handle Grip" required /></div>
+              <div class="form-group"><label>Supplier Code *</label><select id="cpSupplier"></select></div>
+              <div class="form-group"><label>GRN / Challan *</label><input type="text" id="cpGrn" placeholder="GRN-501" required /></div>
+              <div class="form-group"><label>Lot / FIFO Ref</label><input type="text" id="cpLot" placeholder="SHA_12/26/03_D19EN1A" /></div>
+              <div class="form-group"><label>Qty *</label><input type="number" id="cpQty" min="1" required /></div>
+              <div><button type="submit" class="btn btn-success" style="width:100%;">+ Log Child Inward</button></div>
+            </div>
+          </form>
+          <datalist id="childPartDatalist"></datalist>
+        </div>
+
+        <div class="card">
+          <h3>FIFO Raw Material Lot Ledger (Parent &amp; Bifurcated Lots)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lot Code</th><th>Safe Key</th><th>Parent Lot</th><th>TC No.</th>
+                  <th>Received</th><th class="num">Init Qty</th><th class="num">Remaining</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rmLedgerTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Child Part Inward Log</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>GRN</th><th>Code</th><th>Description</th><th>Supplier</th><th>Lot Ref</th><th class="num">Qty</th><th>Action</th></tr>
+              </thead>
+              <tbody id="childInwardTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. JOB-CARD-FIRST DAILY PRODUCTION ENTRY & AUDIT -->
+      <section id="tab-prod" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>Daily Production Entry (Job-Card-First) / दैनिक उत्पादन</h2>
+            <small>Select a CAT No. and sub-component job card to enter stage OK/Hold/Reject &amp; shift data. FIFO RM is auto-allocated (Admin can override).</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Select CAT &amp; Sub-Component Job Card</h3>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group"><label>Date *</label><input type="date" id="prodDate" required /></div>
+            <div class="form-group"><label>FG CAT No. *</label><select id="prodCat" onchange="onProdCatChange()" required></select></div>
+            <div class="form-group"><label>Sub-Component Job Card *</label><select id="prodSubcard" onchange="onProdSubcardChange()" required></select></div>
+            <div class="form-group"><label>Operator</label><input type="text" id="prodOp" placeholder="Name / Badge" /></div>
+            <div class="form-group">
+              <label>FIFO Lot Mode</label>
+              <select id="prodLotMode" onchange="toggleManualLot()">
+                <option value="FIFO">Auto FIFO Queue</option>
+                <option value="MANUAL">Manual Lot (Admin Override)</option>
+              </select>
+            </div>
+            <div class="form-group" id="manualLotWrap" style="display:none;">
+              <label>Override Lot Code</label>
+              <select id="prodManualLot"></select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Actual Process Stage</th><th>WC</th><th>Shift</th>
+                  <th>OK Qty</th><th>Hold/Rej</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="jobCardEntryRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Daily Production Log (Admin Edit / Reverse)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>CAT No.</th><th>Sub-Card</th><th>Stage</th><th>WC/Shift</th>
+                  <th>FIFO Allocations</th><th class="num">OK</th><th class="num">Hold/Rej</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="prodLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Immutable Audit Trail / ऑडिट लॉग</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+              <tbody id="auditLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DISPATCH & M-1 -->
+      <section id="tab-dispatch" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>Dispatch &amp; M-1 Schedule / डिस्पैच व M-1</h2>
+            <small>Dispatching deducts BOM child parts and allocates open FIFO lots.</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Record Daily Dispatch</h3>
+          <form onsubmit="handleDispatchSubmit(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Date *</label><input type="date" id="dispDate" required /></div>
+              <div class="form-group"><label>FG CAT No. *</label><select id="dispCat" required></select></div>
+              <div class="form-group"><label>Dispatch Qty *</label><input type="number" id="dispQty" min="1" required /></div>
+              <div class="form-group"><label>Challan No.</label><input type="text" id="dispChallan" placeholder="CH-2026-..." /></div>
+              <div><button type="submit" class="btn btn-success" style="width:100%;">+ Record Dispatch</button></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>M-1 November 2026 Summary (All 39 SKUs) — Editable Monthly Targets</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>CAT No.</th><th>Description</th><th>Group</th><th class="num">Target (Editable)</th><th class="num">Dispatched</th><th class="num">Pending</th><th>Status</th></tr>
+              </thead>
+              <tbody id="dispatchM1Table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Dispatch Transactions Log</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>CAT No.</th><th class="num">Qty</th><th>FIFO Allocations</th><th>Challan</th><th>Action</th></tr></thead>
+              <tbody id="dispatchLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. AUTO CONSUMPTION -->
+      <section id="tab-consumption" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>Auto Consumption &amp; Live Stock Balance / स्वतः खपत</h2>
+            <small>Computed from BOM mappings, child-part inward GRNs, and cumulative dispatches.</small>
+          </div>
+          <input type="text" id="consSearch" placeholder="Search child part..." oninput="renderAutoConsumption()" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;min-width:220px;" />
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Description</th><th>Used In</th><th class="num">Inward</th><th class="num">Consumed</th><th class="num">Balance</th><th class="num">M-1 Need</th><th>Status</th></tr>
+              </thead>
+              <tbody id="autoConsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ADMIN (VPE2026) -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>Suppliers, BOM Consumption, Sub-Component Routing &amp; Admin / एडमिन</h2>
+            <small>Default Admin PIN: <code>VPE2026</code>. Storage: Browser <code>localStorage</code> (<code>VPE_WEB_MINI_ERP_V3</code>) + JSON/CSV backups.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              ⬆ Restore Backup (.json)
+              <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+            </label>
+            <button id="lockAdminBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="lockAdmin()">🔒 Lock Admin</button>
+          </div>
+        </div>
+
+        <div id="adminLockedPanel" class="lock-box">
+          <h4>🔒 Admin Mode Locked / एडमिन लॉक है</h4>
+          <p style="font-size:12.5px;margin-bottom:10px;">Enter <code>VPE2026</code> to manage Child Part &amp; Raw Material BOM consumption, add/edit suppliers, modify sub-component process stages, override FIFO lots, or reverse entries.</p>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="adminPwdInput" placeholder="Enter VPE2026" style="padding:8px 10px;border:1px solid #D97706;border-radius:6px;flex:1;" />
+            <button class="btn btn-navy" onclick="unlockAdmin()">Unlock</button>
+          </div>
+        </div>
+
+        <div id="adminControlsPanel" style="display:none;">
+          <div class="card">
+            <h3>Child Part BOM Consumption Manager / चाइल्ड पार्ट BOM खपत</h3>
+            <form onsubmit="handleAddBom(event)" style="margin-bottom:10px;">
+              <div class="form-grid">
+                <div class="form-group"><label>FG CAT *</label><select id="bomFgCat"></select></div>
+                <div class="form-group"><label>Child Code *</label><input type="text" id="bomChildCode" placeholder="CL70213" required /></div>
+                <div class="form-group"><label>Description *</label><input type="text" id="bomChildDesc" placeholder="Additional Driven Link" required /></div>
+                <div class="form-group"><label>Qty / FG *</label><input type="number" id="bomQty" min="0.01" step="0.01" value="1" required /></div>
+                <div><button type="submit" class="btn btn-navy" style="width:100%;">+ Add / Map Part</button></div>
+              </div>
+            </form>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input type="text" id="bomFilterInput" placeholder="Filter BOM by FG CAT, Child Code, or Description..." oninput="renderBomEditor()" style="flex:1;min-width:240px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>FG CAT No.</th><th>Child Code</th><th>Description</th><th class="num">Qty / FG (Editable)</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="bomEditorTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Raw Material BOM Consumption Rules (Per FG / Sub-Card) / कच्चा माल BOM</h3>
+            <form onsubmit="handleAddRmBom(event)" style="margin-bottom:10px;">
+              <div class="form-grid">
+                <div class="form-group"><label>FG CAT *</label><select id="rmBomFgCat"></select></div>
+                <div class="form-group"><label>RM Spec Code *</label><input type="text" id="rmBomSpec" placeholder="D24EN8" required /></div>
+                <div class="form-group"><label>Description *</label><input type="text" id="rmBomDesc" placeholder="Dia 24 Bright Bar" required /></div>
+                <div class="form-group"><label>Unit</label><input type="text" id="rmBomUnit" value="Kg" /></div>
+                <div class="form-group"><label>Qty / FG *</label><input type="number" id="rmBomQty" min="0.001" step="0.001" value="0.5" required /></div>
+                <div><button type="submit" class="btn btn-primary" style="width:100%;">+ Add RM Rule</button></div>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>FG CAT No.</th><th>RM Spec</th><th>Description</th><th>Unit</th><th class="num">Qty / FG (Editable)</th><th class="num">Est. M-1 Need</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="rmBomEditorTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Approved External Providers Master</h3>
+            <form onsubmit="handleAddSupplier(event)" style="margin-bottom:10px;">
+              <div class="form-grid">
+                <div class="form-group"><label>Code *</label><input type="text" id="supCode" placeholder="NEW" required /></div>
+                <div class="form-group"><label>Category *</label><input type="text" id="supCat" placeholder="Rounds & Flats" required /></div>
+                <div class="form-group"><label>Name &amp; Address *</label><input type="text" id="supName" placeholder="Supplier Pvt Ltd" required /></div>
+                <div><button type="submit" class="btn btn-primary" style="width:100%;">+ Add Supplier</button></div>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Category</th><th>Approved Provider</th></tr></thead>
+                <tbody id="supplierMasterTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sub-Component Process Routing Editor</h3>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-group"><label>CAT No.</label><select id="routeCatSelect" onchange="populateRouteSubcards()"></select></div>
+              <div class="form-group"><label>Sub-Component</label><select id="routeSubcardSelect" onchange="renderRoutingEditor()"></select></div>
+              <div class="form-group"><label>New Sub-Component Name</label><input type="text" id="newSubcardName" placeholder="e.g. Bracket Assy" /></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-navy btn-sm" onclick="addSubcard()">+ Sub-Card</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="renameSubcard()">Rename</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSubcard()">Del Sub-Card</button>
+              </div>
+              <div class="form-group"><label>New Stage</label><input type="text" id="newStageName" placeholder="e.g. Centerless Grinding" /></div>
+              <div class="form-group">
+                <label>WC / Shift</label>
+                <select id="newStageWC">
+                  <option value="BANDSAW (G1)">BANDSAW (G1)</option>
+                  <option value="CNC (S1/S2/S3)">CNC (S1/S2/S3)</option>
+                  <option value="VMC (S1/S2/S3)">VMC (S1/S2/S3)</option>
+                  <option value="PRESS (G1)">PRESS (G1)</option>
+                  <option value="WELDING (G1)">WELDING (G1)</option>
+                  <option value="RIVETING (G1)">RIVETING (G1)</option>
+                  <option value="PLATING (G1)">PLATING (G1)</option>
+                </select>
+              </div>
+              <div><button type="button" class="btn btn-success" style="width:100%;" onclick="addRoutingStage()">+ Add Stage</button></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Stage</th><th>WC</th><th>Actions</th></tr></thead>
+                <tbody id="routingEditorTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>SKU Master &amp; Sub-Card Template Manager / SKU मास्टर</h3>
+            <form onsubmit="handleAddOrUpdateSku(event)" style="margin-bottom:10px;">
+              <div class="form-grid">
+                <div class="form-group"><label>CAT No. *</label><input type="text" id="skuCatInput" placeholder="CL99001" required /></div>
+                <div class="form-group"><label>Description *</label><input type="text" id="skuDescInput" placeholder="New Shaft Assy" required /></div>
+                <div class="form-group"><label>Group *</label><input type="text" id="skuGroupInput" placeholder="Pole Shaft" required /></div>
+                <div class="form-group"><label>M-1 Target</label><input type="number" id="skuTargetInput" min="0" value="100" /></div>
+                <div class="form-group"><label>Opening Disp.</label><input type="number" id="skuOpeningInput" min="0" value="0" /></div>
+                <div class="form-group">
+                  <label>Routing Template</label>
+                  <select id="skuTplInput">
+                    <option value="pole">Pole Shaft</option>
+                    <option value="Cradle">Cradle Shaft</option>
+                    <option value="winding">Winding Handle (Sub-Cards)</option>
+                    <option value="telescopic">Telescopic Handle (Sub-Cards)</option>
+                    <option value="strip">Strip / Nutplate</option>
+                    <option value="arc">Arc Chute</option>
+                    <option value="shaft">Welded / ACIL Shaft</option>
+                  </select>
+                </div>
+                <div><button type="submit" class="btn btn-navy" style="width:100%;">+ Save SKU</button></div>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>CAT No.</th><th>Description</th><th>Group</th><th class="num">Target</th><th class="num">Opening</th><th>Actions</th></tr></thead>
+                <tbody id="skuMasterTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Shift Rules &amp; Work-Center Configuration / शिफ्ट नियम</h3>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-group"><label>Work Center</label><input type="text" id="shiftWcInput" placeholder="DRILLING" /></div>
+              <div class="form-group"><label>Allowed Shifts (CSV)</label><input type="text" id="shiftListInput" placeholder="S1, S2, S3" /></div>
+              <div><button type="button" class="btn btn-primary" style="width:100%;" onclick="saveShiftRule()">Save Shift Rule</button></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Work Center</th><th>Allowed Shifts</th><th>Action</th></tr></thead>
+                <tbody id="shiftRulesTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Physical Stock Audit Adjustment / फिजिकल स्टॉक समायोजन</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="form-group">
+                <label>RM FIFO Lot *</label>
+                <select id="adjRmLot"></select>
+              </div>
+              <div class="form-group">
+                <label>New Physical Qty *</label>
+                <input type="number" id="adjRmQty" min="0" step="0.01" placeholder="Actual count" />
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="adjRmStatus">
+                  <option value="OPEN">OPEN</option>
+                  <option value="HOLD">HOLD</option>
+                  <option value="CONSUMED">CONSUMED</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Reason / Audit Ref *</label>
+                <input type="text" id="adjRmReason" placeholder="Physical audit Dec-26" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-warn" style="width:100%;" onclick="adjustRmStock()">Adjust RM Lot</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Child Part Code *</label>
+                <input type="text" id="adjCpCode" list="childPartDatalist" placeholder="CL50017OOO1" />
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="adjCpDesc" placeholder="Part name" />
+              </div>
+              <div class="form-group">
+                <label>Qty Delta (+/-) *</label>
+                <input type="number" id="adjCpDelta" step="1" placeholder="e.g. -5 or +10" />
+              </div>
+              <div class="form-group">
+                <label>Reason / Audit Ref *</label>
+                <input type="text" id="adjCpReason" placeholder="Rack recount variance" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-navy" style="width:100%;" onclick="adjustChildStock()">Post Child Adj.</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>
+              <span>Change Management Log (Admin Audit) / बदलाव लॉग</span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-warn btn-sm" onclick="rolloverMonth()">🗓 Month Rollover</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="resetErpToDefaults()">Reset Defaults</button>
+              </span>
+            </h3>
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div class="form-group"><label>New Month Label (for Rollover)</label><input type="text" id="rolloverMonthLabel" placeholder="DEC 2026 / JAN 2027" /></div>
+              <div class="form-group"><label>Filter Audit Log</label><input type="text" id="adminAuditFilter" placeholder="Filter by action, entity, or details..." oninput="renderAdminAuditLog()" /></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+                <tbody id="adminAuditTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PRINTABLE A4 FORMS -->
+      <section id="tab-print" class="tab-panel">
+        <div class="section-head no-print">
+          <div>
+            <h2>Printable A4 Sub-Component Job Card &amp; Hold/Split Tags</h2>
+            <small>Reflects exact sub-component routing (e.g. CL90000OOO1 Front/Middle/Hex Handle) and active FIFO lot codes.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="showPrintMode('job')">Job Card</button>
+            <button class="btn btn-outline btn-sm" onclick="showPrintMode('tag')">Hold/Split Tags</button>
+            <button class="btn btn-outline btn-sm" onclick="showPrintMode('both')">Both</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadPrintableA4()">⬇ Download A4 HTML</button>
+            <button class="btn btn-navy" onclick="printA4()">🖨 Print A4</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input type="date" id="prDate" onchange="renderPrintForms()" /></div>
+            <div class="form-group"><label>CAT No.</label><select id="prCat" onchange="onPrintCatChange()"></select></div>
+            <div class="form-group"><label>Sub-Component</label><select id="prSubcard" onchange="renderPrintForms()"></select></div>
+            <div class="form-group"><label>FIFO Lot</label><select id="prLot" onchange="renderPrintForms()"></select></div>
+            <div class="form-group"><label>Batch Qty</label><input type="number" id="prQty" value="100" oninput="renderPrintForms()" /></div>
+          </div>
+        </div>
+
+        <div id="a4JobCard" class="a4-sheet">
+          <div class="a4-title-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <svg style="height:42px;width:auto;flex-shrink:0;border-radius:4px;background:#fff;padding:1px 4px;" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-label="Vadodara Precision Engineers Logo">
+                <defs>
+                  <radialGradient id="vpeMintGradPrint" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="65%" stop-color="#DDF0E6" />
+                    <stop offset="100%" stop-color="#B5DCC7" />
+                  </radialGradient>
+                </defs>
+                <rect width="220" height="120" rx="8" fill="#FFFFFF" />
+                <circle cx="64" cy="64" r="42" fill="url(#vpeMintGradPrint)" stroke="#A7D4BC" stroke-width="3" />
+                <text x="64" y="16" text-anchor="middle" fill="#111827" font-family="Georgia, serif" font-size="8.5" font-weight="700" letter-spacing="0.5">QUALITY PAR EXCELLENCE</text>
+                <text x="27" y="88" fill="#003E73" font-family="Georgia, serif" font-size="50" font-weight="700">V</text>
+                <text x="53" y="72" fill="#003E73" font-family="Georgia, serif" font-size="56" font-style="italic" font-weight="700">P</text>
+                <text x="48" y="95" fill="#003E73" stroke="#FFFFFF" stroke-width="2" paint-order="stroke" font-family="Georgia, serif" font-size="30" font-style="italic" font-weight="800">E</text>
+                <text x="116" y="56" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Vadodara</text>
+                <text x="112" y="76" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Precision</text>
+                <text x="108" y="96" fill="#1E1E1E" font-family="Georgia, serif" font-size="20" font-style="italic" font-weight="600">Engineers</text>
+              </svg>
+              <div>
+                <h4 style="font-size:15px;">VADODARA PRECISION ENGINEERS — SUB-COMPONENT JOB CARD</h4>
+                <p style="font-size:11px;">Plots E-104, 105, 106, Savli G.I.D.C., Manjusar, Vadodara, Gujarat</p>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:11.5px;"><strong>Form:</strong> VPE/PRD/JC-03<br /><span id="jcDate"></span></div>
+          </div>
+          <table class="a4-table">
+            <tbody>
+              <tr>
+                <th>CAT No.</th><td id="jcCat" style="font-weight:700;"></td>
+                <th>Sub-Card</th><td id="jcSubcard" style="font-weight:700;"></td>
+                <th>Batch Qty</th><td id="jcQty"></td>
+              </tr>
+              <tr>
+                <th>Description</th><td id="jcDesc"></td>
+                <th>FIFO Lot</th><td id="jcLot" class="mono" style="font-weight:700;"></td>
+                <th>M-1 Pending</th><td id="jcPending"></td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="a4-table">
+            <thead>
+              <tr><th style="width:6%;">#</th><th>Actual Process Stage</th><th>WC</th><th>Operator</th><th style="width:11%;">OK</th><th style="width:11%;">Hold/Rej</th><th style="width:15%;">Sign</th></tr>
+            </thead>
+            <tbody id="jcStagesBody"></tbody>
+          </table>
+          <div class="sig-row">
+            <div class="sig-line">Prepared By</div>
+            <div class="sig-line">QC Inspector</div>
+            <div class="sig-line">Production Head</div>
+          </div>
+        </div>
+
+        <div id="a4TagsSheet" class="a4-sheet">
+          <div class="tag-box">
+            <div class="tag-header-red"><span>HOLD LOT TAG / होल्ड लॉट टैग</span><span>⚠ DO NOT DISPATCH</span></div>
+            <div class="tag-body">
+              <table class="a4-table">
+                <tr><th>Date</th><td class="tagDate"></td><th>CAT No.</th><td class="tagCat"></td></tr>
+                <tr><th>Sub-Card</th><td class="tagSub"></td><th>FIFO Lot</th><td class="tagLot mono"></td></tr>
+                <tr><th>Hold Qty</th><td class="tagQty"></td><th>Reason</th><td style="height:28px;"></td></tr>
+              </table>
+              <div class="sig-row"><div class="sig-line">Operator</div><div class="sig-line">QC</div><div class="sig-line">Disposition</div></div>
+            </div>
+          </div>
+          <div class="tag-box" style="margin-bottom:0;">
+            <div class="tag-header-green"><span>SPLIT LOT TAG / स्प्लिट लॉट टैग</span><span>PARENT → CHILD LOT</span></div>
+            <div class="tag-body">
+              <table class="a4-table">
+                <tr><th>Date</th><td class="tagDate"></td><th>CAT No.</th><td class="tagCat"></td></tr>
+                <tr><th>Sub-Card</th><td class="tagSub"></td><th>FIFO Lot</th><td class="tagLot mono"></td></tr>
+                <tr><th>Split Qty</th><td class="tagQty"></td><th>Notes</th><td style="height:28px;"></td></tr>
+              </table>
+              <div class="sig-row"><div class="sig-line">Split By</div><div class="sig-line">Store</div><div class="sig-line">Supervisor</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Production Entry Modal -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin-bottom:10px;color:var(--navy);">Edit Production Entry (Audit Logged)</h3>
+      <form onsubmit="saveEditProd(event)">
+        <input type="hidden" id="editProdId" />
+        <div class="form-grid">
+          <div class="form-group"><label>Date</label><input type="date" id="editProdDate" required /></div>
+          <div class="form-group"><label>Stage</label><input type="text" id="editProdStage" required /></div>
+          <div class="form-group"><label>OK Qty</label><input type="number" id="editProdOk" min="0" required /></div>
+          <div class="form-group"><label>Hold/Rej</label><input type="number" id="editProdRej" min="0" required /></div>
+          <div class="form-group" style="grid-column:span 2;"><label>Reason *</label><input type="text" id="editProdReason" required /></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-success">Save &amp; Audit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "VPE_WEB_MINI_ERP_V3";
+    const ADMIN_PWD = "VPE2026";
+    let isAdminUnlocked = false;
+
+    const SUBCARD_TEMPLATES = {
+      winding: {
+        "Front Handle (Dia 19 MS)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Facing FCM", wc: "FCM (G1)" },
+          { stage: "2nd Facing & Center Drill", wc: "CNC (S1/S2/S3)" },
+          { stage: "Turning CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "2nd Radius", wc: "CNC (S1/S2/S3)" },
+          { stage: "Milling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Drilling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Chamfering", wc: "Centerless Grinder (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Middle Handle (Dia 19 MS)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Radius CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "2nd Radius CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Milling", wc: "MILLING (G1)" },
+          { stage: "Drilling", wc: "DRILLING (G1)" },
+          { stage: "CSK", wc: "DRILLING (G1)" },
+          { stage: "Grinding", wc: "GRINDER (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Hex Handle (Dia 20 EN8)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Facing FCM", wc: "FCM (G1)" },
+          { stage: "Drilling CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Hex Form", wc: "HY.PRESS (G1)" },
+          { stage: "Depth", wc: "CNC (S1/S2/S3)" },
+          { stage: "Face & Drill", wc: "CNC (S1/S2/S3)" },
+          { stage: "Turning", wc: "CNC (S1/S2/S3)" },
+          { stage: "Radius", wc: "CNC (S1/S2/S3)" },
+          { stage: "Milling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Drilling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Grinding", wc: "GRINDER (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Assembly (Riveting)": [
+          { stage: "Sub-Part Kitting", wc: "RIVETING (G1)" }
+        ]
+      },
+      telescopic: {
+        "Sleeve (Dia 19 EN8)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Boring CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "2nd Boring CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Slotting", wc: "VMC (S1/S2/S3)" },
+          { stage: "Grinding", wc: "GRINDER (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Middle Handle (Dia 19 MS)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Radius CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "2nd Radius CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Milling", wc: "MILLING (G1)" },
+          { stage: "Drilling", wc: "DRILLING (G1)" },
+          { stage: "CSK", wc: "DRILLING (G1)" },
+          { stage: "Grinding", wc: "GRINDER (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Hex Handle (Dia 20 EN8)": [
+          { stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" },
+          { stage: "1st Facing FCM", wc: "FCM (G1)" },
+          { stage: "Drilling CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Hex Form", wc: "HY.PRESS (G1)" },
+          { stage: "Depth", wc: "CNC (S1/S2/S3)" },
+          { stage: "Face & Drill", wc: "CNC (S1/S2/S3)" },
+          { stage: "Turning", wc: "CNC (S1/S2/S3)" },
+          { stage: "Radius", wc: "CNC (S1/S2/S3)" },
+          { stage: "Milling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Drilling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Grinding", wc: "GRINDER (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Assembly (Riveting)": [
+          { stage: "Telescopic Fitment & Riveting", wc: "RIVETING (G1)" }
+        ]
+      },
+      pole: {
+        "Pole Shaft Main": [
+          { stage: "Cutting Band Saw", wc: "BANDSAW (G1)" },
+          { stage: "Facing / Drilling CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "1st Tag Welding", wc: "WELDING (G1)" },
+          { stage: "1st Full Welding", wc: "WELDING (G1)" },
+          { stage: "2nd Tag Welding", wc: "WELDING (G1)" },
+          { stage: "2nd Full Welding", wc: "WELDING (G1)" },
+          { stage: "Drilling", wc: "DRILLING (G1)" },
+          { stage: "Tapping", wc: "TAPPING (G1)" },
+          { stage: "Dynamic Latch Tag Welding", wc: "WELDING (G1)" },
+          { stage: "Dynamic Latch Full Welding", wc: "WELDING (G1)" },
+          { stage: "Latch Pin Welding", wc: "WELDING (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ]
+      },
+      Cradle: {
+        "Cradle Shaft Main": [
+          { stage: "Cutting (Band Saw)", wc: "BANDSAW (G1)" },
+          { stage: "Facing & Chamfering (FCM)", wc: "FCM (G1)" },
+          { stage: "1st Tag Welding", wc: "WELDING (G1)" },
+          { stage: "1st Full Welding", wc: "WELDING (G1)" },
+          
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ]
+      },
+      strip: {
+        "Top / Middle Strip": [
+          { stage: "Cutting", wc: "BANDSAW (G1)" },
+          { stage: "Deburring", wc: "DRILLING (G1)" },
+          { stage: "Drilling & Slotting VMC", wc: "VMC (S1/S2/S3)" },
+          { stage: "Tapping", wc: "TAPPING (G1)" },
+          { stage: "Deburring", wc: "DRILLING (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ],
+        "Bottom Strip": [
+          { stage: "Cutting", wc: "BANDSAW (G1)" },
+          { stage: "Deburring", wc: "DRILLING (G1)" },
+          { stage: "Drilling", wc: "VMC (S1/S2/S3)" },
+          { stage: "Slotting", wc: "MILLING (G1)" },
+          { stage: "Tapping", wc: "TAPPING (G1)" },
+          { stage: "Deburring", wc: "DRILLING (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" }
+        ]
+      },
+      arc: {
+        "Arc Chute Assy": [
+          { stage: "Sheet Cutting", wc: "SHEARING (G1)" },
+          { stage: "Press Blanking", wc: "PRESS (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" },
+          { stage: "Assembly", wc: "ASSEMBLY (G1)" }
+        ]
+      },
+      shaft: {
+        "Welded Shaft Machining & Weld": [
+          { stage: "Cutting Band Saw", wc: "BANDSAW (G1)" },
+          { stage: "1st Turning CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "2nd Turning CNC", wc: "CNC (S1/S2/S3)" },
+          { stage: "Drilling", wc: "DRILLING (G1)" },
+          { stage: "1st Tag Welding", wc: "WELDING (G1)" },
+          { stage: "1st Full Welding", wc: "WELDING (G1)" },
+          { stage: "2nd Tag Welding", wc: "WELDING (G1)" },
+          { stage: "2nd Full Welding", wc: "WELDING (G1)" },
+          { stage: "Plating", wc: "PLATING (G1)" },
+          { stage: "Assembly", wc: "ASSEMBLY (G1)" }
+        ]
+      }
+    };
+
+    function getDefaultState() {
+      const m1Skus = [
+        ["CL91200", "Pole shaft Fr-13", "Pole Shaft", 1700, 1290, "pole"],
+        ["CL91201", "Pole shaft Fr-14", "Pole Shaft", 2000, 1920, "pole"],
+        ["CL92200", "Pole shaft Fr-23", "Pole Shaft", 300, 300, "pole"],
+        ["CL92201", "Pole shaft Fr-24", "Pole Shaft", 700, 595, "pole"],
+        ["CL93200", "Pole shaft Fr-33", "Pole Shaft", 150, 83, "pole"],
+        ["CL93201", "Pole shaft Fr-34", "Pole Shaft", 150, 124, "pole"],
+        ["CL93211", "Pole shaft Fr-33.5", "Pole Shaft", 15, 18, "pole"],
+        ["CL90218OOO1", "MECH Charging handle", "Handles", 3000, 2390, "telescopic"],
+        ["CL90148", "FR1 Arc Chute", "Arc Chute", 10000, 9866, "arc"],
+        ["CL90149", "FR2 Arc Chute", "Arc Chute", 4000, 1100, "arc"],
+        ["CL90534", "FR2 Arc Chute GREEN PAINT", "Arc Chute", 800, 505, "arc"],
+        ["CL90000OOO1", "Winding Handle Assy", "Handles", 5400, 5250, "winding"],
+        ["CL90290", "Telescopic Handle Assy", "Handles", 600, 420, "telescopic"],
+        ["CL90028", "Racking Assy Steel Rack", "Rack Assy", 450, 310, "shaft"],
+        ["CL90018", "Brass Rack Assy FR24/FR3", "Rack Assy", 350, 240, "shaft"],
+        ["ST24302", "Welded Shaft Assy 640C", "Welded Shaft", 250, 190, "shaft"],
+        ["ST24304", "Welded Shaft Assy 2000C", "Welded Shaft", 180, 120, "shaft"],
+        ["ST24305", "Welded Shaft Assy 1000C", "Welded Shaft", 220, 165, "shaft"],
+        ["CL91077", "A.C.I.L Shaft Assy FR 13 216mm", "ACIL Shaft", 500, 350, "shaft"],
+        ["CL91078", "A.C.I.L Shaft Assy FR 14 316mm", "ACIL Shaft", 500, 350, "shaft"],
+        ["CL92077", "A.C.I.L Shaft Assy FR 23 286.4mm", "ACIL Shaft", 500, 350, "shaft"],
+        ["CL92078", "A.C.I.L Shaft Assy FR 24 419.8mm", "ACIL Shaft", 400, 260, "shaft"],
+        ["CL93078", "A.C.I.L Shaft Assy FR 33 516mm", "ACIL Shaft", 500, 350, "shaft"],
+        ["CL93079", "A.C.I.L Shaft Assy FR 34 716mm", "ACIL Shaft", 500, 350, "shaft"],
+        ["CL93080", "A.C.I.L Shaft Assy FR 33.5 616mm", "ACIL Shaft", 300, 210, "shaft"],
+        ["CL60029", "Cradle Nut Plate FR 2", "Nut Plate", 800, 610, "Cradle"],
+        ["CL61410", "Nutplate FR 1", "Nut Plate", 600, 480, "strip"],
+        ["CL61400", "Top Strip Fr-13", "Strip", 400, 320, "strip"],
+        ["CL61401", "Middle Strip Fr-13", "Strip", 400, 290, "strip"],
+        ["CL61402", "Bottom Strip Fr-13", "Strip", 300, 210, "strip"],
+        ["CL61403", "Top Strip Fr-14", "Strip", 300, 195, "strip"],
+        ["CL61404", "Middle Strip Fr-14", "Strip", 250, 160, "strip"],
+        ["CL61408", "Bottom Strip Fr-14", "Strip", 250, 140, "strip"],
+        ["CL91000", "Cradle shaft Fr-13", "Cradle Shaft", 200, 150, "Cradle"],
+        ["CL91010", "Cradle shaft Fr-14", "Cradle Shaft", 200, 130, "Cradle"],
+        ["CL92018", "Cradle shaft Fr-24", "Cradle Shaft", 150, 100, "Cradle"],
+        ["CL93017", "Cradle shaft Fr-33", "Cradle Shaft", 150, 95, "Cradle"],
+        ["CL93018", "Cradle shaft Fr-34", "Cradle Shaft", 100, 70, "Cradle"],
+        ["CL93019", "Cradle shaft Fr-33.5", "Cradle Shaft", 100, 60, "Cradle"]
+      ];
+
+      const skus = m1Skus.map(([cat, desc, group, target, openingDisp]) => ({ cat, desc, group, target, openingDisp }));
+      const routing = {};
+      m1Skus.forEach(([cat, , , , , tpl]) => {
+        routing[cat] = JSON.parse(JSON.stringify(SUBCARD_TEMPLATES[tpl] || SUBCARD_TEMPLATES.pole));
+      });
+
+      return {
+        monthLabel: "NOV 2026",
+        suppliers: [
+          { code: "LK", category: "B.D.N", name: "Schinder Ele.India Ltd E&A ESP, Vadodara" },
+          { code: "ARTECH", category: "Zink Cobalt Plating Chemicals", name: "Sai Chem / Artek Surfin Chemicals Ltd, Nani Daman" },
+          { code: "ALFA", category: "Lining", name: "Alfa Enterprise, Bhosari, Pune" },
+          { code: "MOT", category: "Passivation Chemical", name: "Motiwal Enterprise, Wadi Navapura, Vadodara" },
+          { code: "SM", category: "Welding Wire", name: "S.M Engineers, Makarpura GIDC, Vadodara" },
+          { code: "SHA", category: "Rounds & Flats", name: "Shakti Metal Corporation, Bhandup, Mumbai" },
+          { code: "NAG", category: "Sheet Metal", name: "Nageshwar Steel, Pratapnagar, Vadodara" },
+          { code: "NAR", category: "Sheet Metal", name: "Naresh Steel Industries Pvt. Ltd, Mumbai" },
+          { code: "RAJ", category: "Perforated Sheet & Wire Mesh", name: "Raj Filter, Savli GIDC" }
+        ],
+        shiftRules: {
+          CNC: ["S1", "S2", "S3"],
+          VMC: ["S1", "S2", "S3"],
+          BANDSAW: ["G1"],
+          PRESS: ["G1"],
+          WELDING: ["G1"],
+          RIVETING: ["G1"],
+          PLATING: ["G1"]
+        },
+        skus,
+        routing,
+        bom: [
+          { fg: "CL91200", child: "CL70213", desc: "Additional Driven Link", qty: 1 },
+          { fg: "CL90000OOO1", child: "CL50017OOO1", desc: "Winding Handle Grip", qty: 1 },
+          { fg: "CL90148", child: "CL50600", desc: "Arc chute latch", qty: 1 },
+          { fg: "CL90149", child: "CL70073", desc: "Leining", qty: 1 }
+        ],
+        rmBom: [
+          { fg: "CL91200", spec: "D24EN8", desc: "Dia 24 Bright Bar", unit: "Kg", qty: 0.9 },
+          { fg: "CL90000OOO1", spec: "D19EN1A", desc: "Dia 19 EN1A Round Bar", unit: "Kg", qty: 0.45 }
+        ],
+        fifoLots: [
+          { code: "SHA_12/26/01_D24EN8", safeKey: "SHA_12-26-01_D24EN8", parentCode: null, supplier: "SHA", spec: "D24EN8", tc: "TC-101", date: "2026-12-05", initQty: 4000, remQty: 3600, status: "OPEN" },
+          { code: "SHA_12/26/02_D19EN1A", safeKey: "SHA_12-26-02_D19EN1A", parentCode: null, supplier: "SHA", spec: "D19EN1A", tc: "TC-102", date: "2026-12-12", initQty: 2500, remQty: 2500, status: "OPEN" },
+          { code: "SHA_12/26/03_D19EN1A", safeKey: "SHA_12-26-03_D19EN1A", parentCode: null, supplier: "SHA", spec: "D19EN1A", tc: "TC-103", date: "2026-12-20", initQty: 1800, remQty: 1800, status: "OPEN" }
+        ],
+        childInward: [
+          { id: 1, date: "2026-12-20", grn: "GRN-501", code: "CL50017OOO1", desc: "Winding Handle Grip", supplier: "SHA", lot: "SHA_12/26/03_D19EN1A", qty: 3000 }
+        ],
+        prodLogs: [
+          { id: 1, date: "2026-12-25", cat: "CL90000OOO1", subcard: "Front Handle (Dia 19 MS)", stage: "Cutting Bandsaw", wc: "BANDSAW", shift: "G1", allocations: [{ code: "SHA_12/26/02_D19EN1A", qty: 200 }], ok: 200, rej: 3, op: "Ramesh" }
+        ],
+        dispatchLogs: [
+          { id: 1, date: "2026-12-24", cat: "CL91200", qty: 100, allocations: [{ code: "SHA_12/26/01_D24EN8", qty: 100 }], challan: "CH-2026-1180" }
+        ],
+        auditLogs: [
+          { ts: "2026-12-25 09:00:00", actor: "SYSTEM", action: "INIT", entity: "ERP", details: "Initialized supplier FIFO lots, sub-component job cards & 39 SKUs" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeDashSubcard = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.monthLabel) parsed.monthLabel = "NOV 2026";
+          if (!Array.isArray(parsed.rmBom)) parsed.rmBom = getDefaultState().rmBom;
+          if (parsed.routing) {
+            const cradleCats = ["CL91000", "CL91010", "CL92018", "CL93017", "CL93018", "CL93019", "CL60029"];
+            cradleCats.forEach(cat => {
+              if (parsed.routing[cat] && parsed.routing[cat]["Cradle Shaft Main"]) {
+                parsed.routing[cat]["Cradle Shaft Main"] = JSON.parse(JSON.stringify(SUBCARD_TEMPLATES.Cradle["Cradle Shaft Main"]));
+              }
+            });
+          }
+          return parsed;
+        }
+      } catch (e) { console.error(e); }
+      return getDefaultState();
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function addAudit(action, entity, details) {
+      state.auditLogs.unshift({
+        ts: new Date().toISOString().replace("T", " ").slice(0, 19),
+        actor: isAdminUnlocked ? "ADMIN (VPE2026)" : "OPERATOR",
+        action, entity, details
+      });
+    }
+    function showToast(msg, type = "info") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "show " + (type === "success" ? "success" : type === "error" ? "error" : "");
+      setTimeout(() => { t.className = ""; }, 2800);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function buildLotCode(supCode, dateStr, specCode) {
+      const d = new Date(dateStr || new Date().toISOString().slice(0, 10));
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = String(d.getFullYear()).slice(-2);
+      const sup = (supCode || "SUP").trim().toUpperCase();
+      const spec = (specCode || "RM").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const prefix = `${sup}_${mm}/${yy}/`;
+      const seq = state.fifoLots.filter(l => !l.parentCode && l.code.startsWith(prefix)).length + 1;
+      const seqStr = String(seq).padStart(2, "0");
+      return {
+        code: `${sup}_${mm}/${yy}/${seqStr}_${spec}`,
+        safeKey: `${sup}_${mm}-${yy}-${seqStr}_${spec}`
+      };
+    }
+
+    function previewLotCode() {
+      const sup = document.getElementById("rmSupplierCode").value;
+      const date = document.getElementById("rmDate").value;
+      const spec = document.getElementById("rmSpecCode").value;
+      const built = buildLotCode(sup, date, spec);
+      document.getElementById("rmCodePreview").value = `${built.code}   |   SafeKey: ${built.safeKey}`;
+    }
+
+    function allocateFIFO(neededQty, manualLotCode = null) {
+      const allocations = [];
+      let remNeed = Number(neededQty);
+      if (remNeed <= 0) return { allocations, shortage: 0 };
+
+      if (manualLotCode) {
+        const lot = state.fifoLots.find(l => l.code === manualLotCode && l.remQty > 0);
+        if (lot) {
+          const take = Math.min(lot.remQty, remNeed);
+          lot.remQty = Number((lot.remQty - take).toFixed(2));
+          if (lot.remQty === 0) lot.status = "CONSUMED";
+          allocations.push({ code: lot.code, qty: take });
+          remNeed = Number((remNeed - take).toFixed(2));
+        }
+        return { allocations, shortage: remNeed };
+      }
+
+      const openLots = state.fifoLots
+        .filter(l => l.status === "OPEN" && l.remQty > 0)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.code.localeCompare(b.code));
+
+      for (const lot of openLots) {
+        if (remNeed <= 0) break;
+        const take = Math.min(lot.remQty, remNeed);
+        lot.remQty = Number((lot.remQty - take).toFixed(2));
+        if (lot.remQty === 0) lot.status = "CONSUMED";
+        allocations.push({ code: lot.code, qty: take });
+        remNeed = Number((remNeed - take).toFixed(2));
+      }
+      return { allocations, shortage: remNeed };
+    }
+
+    function getCumDispatch(cat) {
+      const sku = state.skus.find(s => s.cat === cat);
+      const base = sku ? Number(sku.openingDisp || 0) : 0;
+      const logged = state.dispatchLogs.filter(d => d.cat === cat).reduce((a, b) => a + Number(b.qty), 0);
+      return base + logged;
+    }
+
+    function computeChildStock() {
+      const map = {};
+      state.bom.forEach(b => {
+        if (!map[b.child]) map[b.child] = { code: b.child, desc: b.desc, fgs: [], inward: 0, consumed: 0, required: 0 };
+        map[b.child].fgs.push(`${b.fg}(×${b.qty})`);
+        const sku = state.skus.find(s => s.cat === b.fg);
+        if (sku) {
+          const disp = getCumDispatch(sku.cat);
+          const pend = Math.max(0, sku.target - disp);
+          map[b.child].consumed += disp * Number(b.qty);
+          map[b.child].required += pend * Number(b.qty);
+        }
+      });
+      state.childInward.forEach(ci => {
+        if (!map[ci.code]) map[ci.code] = { code: ci.code, desc: ci.desc, fgs: ["Inward"], inward: 0, consumed: 0, required: 0 };
+        map[ci.code].inward += Number(ci.qty);
+      });
+      return Object.values(map);
+    }
+
+    function populateSelects() {
+      const supOpts = state.suppliers.map(s => `<option value="${s.code}">${s.code} — ${s.category}</option>`).join("");
+      ["rmSupplierCode", "cpSupplier"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { const prev = el.value; el.innerHTML = supOpts; if (prev) el.value = prev; }
+      });
+
+      const skuOpts = state.skus.map(s => `<option value="${s.cat}">${s.cat} — ${s.desc}</option>`).join("");
+      ["dashCatSelect", "prodCat", "dispCat", "bomFgCat", "rmBomFgCat", "routeCatSelect", "prCat"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { const prev = el.value; el.innerHTML = skuOpts; if (prev && state.skus.some(s => s.cat === prev)) el.value = prev; }
+      });
+
+      const openLotOpts = state.fifoLots.filter(l => l.remQty > 0).map(l => `<option value="${l.code}">${l.code} (Rem: ${l.remQty})</option>`).join("");
+      ["bifParentLot", "prodManualLot", "prLot"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { const prev = el.value; el.innerHTML = openLotOpts; if (prev) el.value = prev; }
+      });
+
+      const allLotOpts = state.fifoLots.map(l => `<option value="${l.code}">${l.code} (Rem: ${l.remQty}, ${l.status})</option>`).join("");
+      const adjRmEl = document.getElementById("adjRmLot");
+      if (adjRmEl) { const prev = adjRmEl.value; adjRmEl.innerHTML = allLotOpts; if (prev) adjRmEl.value = prev; }
+
+      const wcSelect = document.getElementById("newStageWC");
+      if (wcSelect) {
+        const prevWc = wcSelect.value;
+        wcSelect.innerHTML = Object.entries(state.shiftRules || {})
+          .map(([wc, shifts]) => {
+            const label = `${wc} (${shifts.join("/")})`;
+            return `<option value="${label}">${label}</option>`;
+          }).join("");
+        if (prevWc && [...wcSelect.options].some(o => o.value === prevWc)) wcSelect.value = prevWc;
+      }
+
+      const childCodes = [...new Set(state.bom.map(b => b.child))];
+      const dl = document.getElementById("childPartDatalist");
+      if (dl) dl.innerHTML = childCodes.map(c => `<option value="${c}">`).join("");
+
+      onProdCatChange();
+      populateRouteSubcards();
+      onPrintCatChange();
+      previewLotCode();
+    }
+
+    function getSubcards(cat) {
+      return state.routing[cat] || SUBCARD_TEMPLATES.pole;
+    }
+
+    function onProdCatChange() {
+      const cat = document.getElementById("prodCat").value;
+      const subs = Object.keys(getSubcards(cat));
+      const el = document.getElementById("prodSubcard");
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (prev && subs.includes(prev)) el.value = prev;
+      onProdSubcardChange();
+    }
+
+    function onProdSubcardChange() {
+      const cat = document.getElementById("prodCat").value;
+      const sub = document.getElementById("prodSubcard").value;
+      const stages = (getSubcards(cat)[sub]) || [];
+      const tbody = document.getElementById("jobCardEntryRows");
+      if (!tbody) return;
+      const prevShifts = {};
+      tbody.querySelectorAll("select[id^='jcShift_']").forEach(sel => {
+        prevShifts[sel.id] = sel.value;
+      });
+      tbody.innerHTML = stages.map((st, idx) => {
+        const wcBase = st.wc.split(" ")[0].toUpperCase();
+        const shifts = state.shiftRules[wcBase] || ["G1"];
+        const selectId = `jcShift_${idx}`;
+        const chosen = prevShifts[selectId] && shifts.includes(prevShifts[selectId]) ? prevShifts[selectId] : shifts[0];
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${st.stage}</strong></td>
+            <td>${st.wc}</td>
+            <td><select id="${selectId}">${shifts.map(sh => `<option value="${sh}" ${sh === chosen ? "selected" : ""}>${sh}</option>`).join("")}</select></td>
+            <td><input type="number" id="jcOk_${idx}" min="0" value="0" style="width:85px;" /></td>
+            <td><input type="number" id="jcRej_${idx}" min="0" value="0" style="width:80px;" /></td>
+            <td><button type="button" class="btn btn-navy btn-sm" onclick="postJobCardStage(${idx}, '${st.stage.replace(/'/g, "\\'")}', '${wcBase}')">Save Stage</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function toggleManualLot() {
+      const mode = document.getElementById("prodLotMode").value;
+      if (mode === "MANUAL" && !isAdminUnlocked) {
+        showToast("Admin PIN (VPE2026) required for manual lot override.", "error");
+        document.getElementById("prodLotMode").value = "FIFO";
+        return;
+      }
+      document.getElementById("manualLotWrap").style.display = mode === "MANUAL" ? "block" : "none";
+    }
+
+    function postJobCardStage(idx, stage, wcBase) {
+      const cat = document.getElementById("prodCat").value;
+      const subcard = document.getElementById("prodSubcard").value;
+      const date = document.getElementById("prodDate").value;
+      const shift = document.getElementById(`jcShift_${idx}`).value;
+      const ok = Number(document.getElementById(`jcOk_${idx}`).value || 0);
+      const rej = Number(document.getElementById(`jcRej_${idx}`).value || 0);
+      const op = document.getElementById("prodOp").value.trim();
+      const mode = document.getElementById("prodLotMode").value;
+      const manualLot = mode === "MANUAL" ? document.getElementById("prodManualLot").value : null;
+
+      if (ok <= 0 && rej <= 0) { showToast("Enter OK or Hold/Rej qty first.", "error"); return; }
+
+      const { allocations, shortage } = allocateFIFO(ok + rej, manualLot);
+      state.prodLogs.push({
+        id: Date.now(), date, cat, subcard, stage, wc: wcBase, shift, allocations, ok, rej, op
+      });
+      addAudit("PROD_STAGE", cat, `${subcard} / ${stage} OK:${ok} Rej:${rej} Lots:${allocations.map(a => `${a.code}(${a.qty})`).join(",")}`);
+      saveState(); renderAll();
+      if (shortage > 0) showToast(`Saved with FIFO shortage of ${shortage}`, "error");
+      else showToast(`Saved ${cat} — ${subcard} (${stage})`, "success");
+    }
+
+    function handleRmInwardSubmit(e) {
+      e.preventDefault();
+      const sup = document.getElementById("rmSupplierCode").value;
+      const date = document.getElementById("rmDate").value;
+      const spec = document.getElementById("rmSpecCode").value.trim().toUpperCase();
+      const tc = document.getElementById("rmTC").value.trim();
+      const qty = Number(document.getElementById("rmQty").value);
+      const built = buildLotCode(sup, date, spec);
+
+      state.fifoLots.push({
+        code: built.code, safeKey: built.safeKey, parentCode: null, supplier: sup,
+        spec, tc, date, initQty: qty, remQty: qty, status: "OPEN"
+      });
+      addAudit("RM_GRN", built.code, `TC:${tc} Qty:${qty} SafeKey:${built.safeKey}`);
+      saveState(); e.target.reset(); renderAll();
+      showToast(`Created FIFO lot ${built.code}`, "success");
+    }
+
+    function handleBifurcateSubmit(e) {
+      e.preventDefault();
+      const parentCode = document.getElementById("bifParentLot").value;
+      const suffix = document.getElementById("bifSuffix").value;
+      const splitQty = Number(document.getElementById("bifQty").value);
+      const reason = document.getElementById("bifReason").value.trim();
+      const parent = state.fifoLots.find(l => l.code === parentCode);
+      if (!parent || parent.remQty < splitQty) { showToast("Insufficient parent remaining qty.", "error"); return; }
+
+      parent.remQty = Number((parent.remQty - splitQty).toFixed(2));
+      if (parent.remQty === 0) parent.status = "CONSUMED";
+
+      const childCode = `${parent.code}-${suffix}`;
+      const childSafe = `${parent.safeKey}-${suffix}`;
+      state.fifoLots.push({
+        code: childCode, safeKey: childSafe, parentCode: parent.code,
+        supplier: parent.supplier, spec: parent.spec, tc: parent.tc,
+        date: parent.date, initQty: splitQty, remQty: splitQty,
+        status: suffix === "H1" ? "HOLD" : "OPEN", reason
+      });
+      addAudit("FIFO_SPLIT", childCode, `From ${parent.code} Qty:${splitQty} (${reason})`);
+      saveState(); e.target.reset(); renderAll();
+      showToast(`Bifurcated lot ${childCode}`, "success");
+    }
+
+    function handleChildInwardSubmit(e) {
+      e.preventDefault();
+      state.childInward.push({
+        id: Date.now(), date: new Date().toISOString().slice(0, 10),
+        grn: document.getElementById("cpGrn").value.trim(),
+        code: document.getElementById("cpCode").value.trim(),
+        desc: document.getElementById("cpDesc").value.trim(),
+        supplier: document.getElementById("cpSupplier").value,
+        lot: document.getElementById("cpLot").value.trim() || "-",
+        qty: Number(document.getElementById("cpQty").value)
+      });
+      addAudit("CHILD_INWARD", document.getElementById("cpCode").value.trim(), `GRN ${document.getElementById("cpGrn").value}`);
+      saveState(); e.target.reset(); renderAll();
+      showToast("Child part inward saved.", "success");
+    }
+
+    function deleteChildInward(id) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026) to delete.", "error"); return; }
+      state.childInward = state.childInward.filter(c => c.id !== id);
+      addAudit("DEL_CHILD_INWARD", String(id), "Deleted inward row");
+      saveState(); renderAll();
+    }
+
+    function handleDispatchSubmit(e) {
+      e.preventDefault();
+      const cat = document.getElementById("dispCat").value;
+      const qty = Number(document.getElementById("dispQty").value);
+      const { allocations, shortage } = allocateFIFO(qty, null);
+      state.dispatchLogs.push({
+        id: Date.now(), date: document.getElementById("dispDate").value,
+        cat, qty, allocations,
+        challan: document.getElementById("dispChallan").value.trim() || "CH-" + Date.now().toString().slice(-4)
+      });
+      addAudit("DISPATCH", cat, `Qty:${qty} Lots:${allocations.map(a => `${a.code}(${a.qty})`).join(",")}`);
+      saveState(); renderAll();
+      if (shortage > 0) showToast(`Dispatch saved with FIFO shortage ${shortage}`, "error");
+      else showToast(`Dispatch saved: ${qty} × ${cat}`, "success");
+    }
+
+    function deleteDispatch(id) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026) to delete.", "error"); return; }
+      state.dispatchLogs = state.dispatchLogs.filter(d => d.id !== id);
+      addAudit("DEL_DISPATCH", String(id), "Deleted dispatch");
+      saveState(); renderAll();
+    }
+
+    function openEditProdModal(id) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026) to edit.", "error"); return; }
+      const p = state.prodLogs.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editProdId").value = p.id;
+      document.getElementById("editProdDate").value = p.date;
+      document.getElementById("editProdStage").value = p.stage;
+      document.getElementById("editProdOk").value = p.ok;
+      document.getElementById("editProdRej").value = p.rej;
+      document.getElementById("editProdReason").value = "";
+      document.getElementById("editModal").classList.add("open");
+    }
+    function closeEditModal() { document.getElementById("editModal").classList.remove("open"); }
+
+    function saveEditProd(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("editProdId").value);
+      const p = state.prodLogs.find(x => x.id === id);
+      if (!p) return;
+      const before = `OK:${p.ok}/Rej:${p.rej}`;
+      p.date = document.getElementById("editProdDate").value;
+      p.stage = document.getElementById("editProdStage").value.trim();
+      p.ok = Number(document.getElementById("editProdOk").value);
+      p.rej = Number(document.getElementById("editProdRej").value);
+      addAudit("EDIT_PROD", p.cat, `${before} -> OK:${p.ok}/Rej:${p.rej} | ${document.getElementById("editProdReason").value}`);
+      saveState(); closeEditModal(); renderAll();
+      showToast("Updated & audited.", "success");
+    }
+
+    function deleteProd(id) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026) to delete.", "error"); return; }
+      const p = state.prodLogs.find(x => x.id === id);
+      state.prodLogs = state.prodLogs.filter(x => x.id !== id);
+      addAudit("DEL_PROD", p?.cat || String(id), `Reversed ${p?.stage}`);
+      saveState(); renderAll();
+    }
+
+    function renderDashboard() {
+      let target = 0, disp = 0, pend = 0;
+      state.skus.forEach(s => { const d = getCumDispatch(s.cat); target += s.target; disp += d; pend += Math.max(0, s.target - d); });
+      const childStock = computeChildStock();
+      const alerts = childStock.filter(c => (c.inward - c.consumed) < c.required).length;
+      const rmBalance = state.fifoLots.reduce((a, l) => a + Number(l.remQty), 0);
+
+      document.getElementById("dashboardKPIs").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">M-1 Target <span class="hi">कुल लक्ष्य</span></div><div class="kpi-val">${target.toLocaleString()}</div><div class="kpi-sub">${state.skus.length} CAT Nos.</div></div>
+        <div class="kpi-card ok"><div class="kpi-label">Dispatched <span class="hi">डिस्पैच</span></div><div class="kpi-val">${disp.toLocaleString()}</div><div class="kpi-sub">Cumulative</div></div>
+        <div class="kpi-card warn"><div class="kpi-label">Pending M-1 <span class="hi">शेष मात्रा</span></div><div class="kpi-val">${pend.toLocaleString()}</div><div class="kpi-sub">Balance Qty</div></div>
+        <div class="kpi-card"><div class="kpi-label">RM FIFO Stock <span class="hi">कच्चा माल स्टॉक</span></div><div class="kpi-val">${rmBalance.toLocaleString()}</div><div class="kpi-sub">${state.fifoLots.length} Lots</div></div>
+        <div class="kpi-card danger"><div class="kpi-label">Child Alerts <span class="hi">स्टॉक अलर्ट</span></div><div class="kpi-val">${alerts}</div><div class="kpi-sub">Low Stock</div></div>
+      `;
+
+      document.getElementById("dashRmStorageTable").innerHTML = state.fifoLots.map(l => `
+        <tr>
+          <td class="mono"><strong>${l.code}</strong></td>
+          <td class="mono">${l.parentCode || "-"}</td>
+          <td>${l.spec}</td>
+          <td class="num"><strong>${l.remQty}</strong></td>
+          <td><span class="status ${l.status === 'OPEN' ? 'status-ok' : l.status === 'HOLD' ? 'status-warn' : 'status-danger'}">${l.status}</span></td>
+        </tr>`).join("");
+
+      document.getElementById("dashChildStorageTable").innerHTML = childStock.map(c => {
+        const bal = c.inward - c.consumed;
+        const st = bal < c.required ? `<span class="status status-danger">LOW</span>` : `<span class="status status-ok">OK</span>`;
+        return `<tr><td><strong>${c.code}</strong></td><td>${c.desc}</td><td class="num">${bal.toLocaleString()}</td><td class="num">${c.required.toLocaleString()}</td><td>${st}</td></tr>`;
+      }).join("");
+
+      renderDashboardCatTracker();
+      renderTraceability();
+    }
+
+    function renderDashboardCatTracker() {
+      const cat = document.getElementById("dashCatSelect").value;
+      const sku = state.skus.find(s => s.cat === cat) || state.skus[0];
+      const subMap = getSubcards(sku.cat);
+      const subNames = Object.keys(subMap);
+      if (!subNames.includes(activeDashSubcard)) activeDashSubcard = subNames[0];
+
+      document.getElementById("dashCatTitle").textContent = `${sku.cat} — ${sku.desc}`;
+      document.getElementById("dashCatGroupBadge").textContent = sku.group;
+      document.getElementById("dashCatMeta").textContent = `M-1 Target: ${sku.target.toLocaleString()} | Dispatched: ${getCumDispatch(sku.cat).toLocaleString()} | Sub-Cards: ${subNames.length}`;
+
+      document.getElementById("dashSubcardPills").innerHTML = subNames.map(name => `
+        <button class="subcard-pill ${name === activeDashSubcard ? 'active' : ''}" onclick="activeDashSubcard='${name.replace(/'/g, "\\'")}';renderDashboardCatTracker();">${name}</button>
+      `).join("");
+
+      const stages = subMap[activeDashSubcard] || [];
+      const entries = state.prodLogs.filter(p => p.cat === sku.cat && p.subcard === activeDashSubcard);
+
+      document.getElementById("dashStagePipeline").innerHTML = stages.map((st, i) => {
+        const stEntries = entries.filter(e => e.stage === st.stage);
+        const ok = stEntries.reduce((a, b) => a + Number(b.ok), 0);
+        const rej = stEntries.reduce((a, b) => a + Number(b.rej), 0);
+        const pct = sku.target ? Math.min(100, Math.round((ok / sku.target) * 100)) : 0;
+        return `
+          <div class="stage-box ${pct >= 100 ? 'done' : ok > 0 ? 'active-stage' : ''}">
+            <div class="stage-title">${i + 1}. ${st.stage}</div>
+            <div class="stage-meta"><span>${st.wc}</span><span>OK: <strong>${ok}</strong> | Rej: ${rej}</span></div>
+            <div class="prog-track"><div class="prog-fill ${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderTraceability() {
+      const q = (document.getElementById("traceQuery").value || "").trim().toLowerCase();
+      const rows = [];
+      state.fifoLots.forEach(l => {
+        if (!q || l.code.toLowerCase().includes(q) || (l.parentCode || "").toLowerCase().includes(q) || (l.tc || "").toLowerCase().includes(q)) {
+          rows.push({ dir: "INWARD / LOT", code: l.code, parent: l.parentCode || l.tc, cat: l.spec, qty: l.initQty, details: `Rem: ${l.remQty} (${l.status})` });
+        }
+      });
+      state.prodLogs.forEach(p => {
+        const lotStr = (p.allocations || []).map(a => a.code).join(", ");
+        if (!q || lotStr.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)) {
+          rows.push({ dir: "PROD →", code: lotStr || "-", parent: p.date, cat: `${p.cat} (${p.subcard})`, qty: p.ok, details: `${p.stage} [${p.wc}/${p.shift}]` });
+        }
+      });
+      state.dispatchLogs.forEach(d => {
+        const lotStr = (d.allocations || []).map(a => a.code).join(", ");
+        if (!q || lotStr.toLowerCase().includes(q) || d.cat.toLowerCase().includes(q) || d.challan.toLowerCase().includes(q)) {
+          rows.push({ dir: "DISPATCH →", code: lotStr || "-", parent: d.challan, cat: d.cat, qty: d.qty, details: d.date });
+        }
+      });
+      document.getElementById("traceTable").innerHTML = rows.slice(0, 40).map(r => `
+        <tr><td><span class="status status-info">${r.dir}</span></td><td class="mono"><strong>${r.code}</strong></td><td>${r.parent}</td><td>${r.cat}</td><td class="num">${r.qty}</td><td>${r.details}</td></tr>
+      `).join("");
+    }
+
+    function renderInward() {
+      document.getElementById("rmLedgerTable").innerHTML = state.fifoLots.map(l => `
+        <tr>
+          <td class="mono"><strong>${l.code}</strong></td>
+          <td class="mono">${l.safeKey}</td>
+          <td class="mono">${l.parentCode || "-"}</td>
+          <td>${l.tc}</td>
+          <td>${l.date}</td>
+          <td class="num">${l.initQty}</td>
+          <td class="num"><strong>${l.remQty}</strong></td>
+          <td><span class="status ${l.status === 'OPEN' ? 'status-ok' : l.status === 'HOLD' ? 'status-warn' : 'status-danger'}">${l.status}</span></td>
+        </tr>`).join("");
+
+      document.getElementById("childInwardTable").innerHTML = [...state.childInward].reverse().map(c => `
+        <tr><td>${c.date}</td><td>${c.grn}</td><td><strong>${c.code}</strong></td><td>${c.desc}</td><td>${c.supplier}</td><td class="mono">${c.lot}</td><td class="num">${c.qty}</td><td><button class="btn btn-danger btn-sm" onclick="deleteChildInward(${c.id})">Del</button></td></tr>
+      `).join("");
+    }
+
+    function renderProdAndAudit() {
+      document.getElementById("prodLogTable").innerHTML = [...state.prodLogs].reverse().map(p => `
+        <tr>
+          <td>${p.date}</td><td><strong>${p.cat}</strong></td><td>${p.subcard}</td><td>${p.stage}</td><td>${p.wc}/${p.shift}</td>
+          <td class="mono">${(p.allocations || []).map(a => `${a.code}(${a.qty})`).join(", ")}</td>
+          <td class="num">${p.ok}</td><td class="num">${p.rej}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openEditProdModal(${p.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProd(${p.id})">Del</button>
+          </td>
+        </tr>`).join("");
+
+      document.getElementById("auditLogTable").innerHTML = state.auditLogs.slice(0, 50).map(a => `
+        <tr><td>${a.ts}</td><td>${a.actor}</td><td><span class="status status-info">${a.action}</span></td><td><strong>${a.entity}</strong></td><td>${a.details}</td></tr>
+      `).join("");
+    }
+
+    function renderDispatch() {
+      document.getElementById("dispatchM1Table").innerHTML = state.skus.map(s => {
+        const d = getCumDispatch(s.cat);
+        const pend = Math.max(0, s.target - d);
+        return `<tr>
+          <td><strong>${s.cat}</strong></td>
+          <td>${s.desc}</td>
+          <td>${s.group}</td>
+          <td class="num">
+            <input type="number" min="0" value="${s.target}" onchange="updateSkuTarget('${s.cat}', this.value)" style="width:90px;padding:4px 6px;border:1px solid var(--steel);border-radius:4px;text-align:right;background:#FFFDF0;font-weight:700;" />
+          </td>
+          <td class="num">${d.toLocaleString()}</td>
+          <td class="num"><strong>${pend.toLocaleString()}</strong></td>
+          <td><span class="status ${pend === 0 ? 'status-ok' : 'status-warn'}">${pend === 0 ? 'DONE' : 'PENDING'}</span></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("dispatchLogTable").innerHTML = [...state.dispatchLogs].reverse().map(d => `
+        <tr><td>${d.date}</td><td><strong>${d.cat}</strong></td><td class="num">${d.qty}</td><td class="mono">${(d.allocations || []).map(a => `${a.code}(${a.qty})`).join(", ")}</td><td>${d.challan}</td><td><button class="btn btn-danger btn-sm" onclick="deleteDispatch(${d.id})">Del</button></td></tr>
+      `).join("");
+    }
+
+    function updateSkuTarget(cat, newVal) {
+      const val = Number(newVal);
+      if (isNaN(val) || val < 0) {
+        showToast("Enter a valid non-negative target.", "error");
+        renderDispatch();
+        return;
+      }
+      const sku = state.skus.find(s => s.cat === cat);
+      if (!sku) return;
+      const oldVal = sku.target;
+      if (oldVal === val) return;
+      sku.target = val;
+      addAudit("TARGET_EDIT", cat, `Monthly target changed: ${oldVal} -> ${val}`);
+      saveState();
+      renderAll();
+      showToast(`Target updated for ${cat}: ${val.toLocaleString()}`, "success");
+    }
+
+    function renderAutoConsumption() {
+      const q = (document.getElementById("consSearch").value || "").toLowerCase();
+      const rows = computeChildStock().filter(c => c.code.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
+      document.getElementById("autoConsTable").innerHTML = rows.map(c => {
+        const bal = c.inward - c.consumed;
+        return `<tr><td><strong>${c.code}</strong></td><td>${c.desc}</td><td>${c.fgs.join(", ")}</td><td class="num">${c.inward.toLocaleString()}</td><td class="num">${c.consumed.toLocaleString()}</td><td class="num"><strong>${bal.toLocaleString()}</strong></td><td class="num">${c.required.toLocaleString()}</td><td><span class="status ${bal < c.required ? 'status-danger' : 'status-ok'}">${bal < c.required ? 'SHORTAGE' : 'OK'}</span></td></tr>`;
+      }).join("");
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById("adminPwdInput").value === ADMIN_PWD) {
+        isAdminUnlocked = true; document.getElementById("adminPwdInput").value = "";
+        updateAdminUI(); showToast("Admin unlocked (VPE2026).", "success");
+      } else showToast("Invalid PIN.", "error");
+    }
+    function lockAdmin() { isAdminUnlocked = false; updateAdminUI(); }
+    function updateAdminUI() {
+      document.getElementById("adminLockedPanel").style.display = isAdminUnlocked ? "none" : "block";
+      document.getElementById("adminControlsPanel").style.display = isAdminUnlocked ? "block" : "none";
+      document.getElementById("lockAdminBtn").style.display = isAdminUnlocked ? "inline-flex" : "none";
+      document.getElementById("adminStatusBadge").textContent = isAdminUnlocked ? "Admin: UNLOCKED 🔓" : "Admin: LOCKED 🔒";
+      renderAdminMasters();
+    }
+
+    function handleAddSupplier(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      state.suppliers.push({
+        code: document.getElementById("supCode").value.trim().toUpperCase(),
+        category: document.getElementById("supCat").value.trim(),
+        name: document.getElementById("supName").value.trim()
+      });
+      addAudit("SUPPLIER_ADD", document.getElementById("supCode").value.trim(), "Added approved provider");
+      saveState(); e.target.reset(); renderAll(); showToast("Supplier added.", "success");
+    }
+
+    function populateRouteSubcards() {
+      const cat = document.getElementById("routeCatSelect").value;
+      const subs = Object.keys(getSubcards(cat));
+      const el = document.getElementById("routeSubcardSelect");
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (prev && subs.includes(prev)) el.value = prev;
+      renderRoutingEditor();
+    }
+
+    function ensureCatRouting(cat) {
+      if (!state.routing[cat]) {
+        state.routing[cat] = JSON.parse(JSON.stringify(SUBCARD_TEMPLATES.pole));
+      }
+      return state.routing[cat];
+    }
+
+    function addSubcard() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const cat = document.getElementById("routeCatSelect").value;
+      const name = document.getElementById("newSubcardName").value.trim();
+      if (!name) { showToast("Enter a sub-component name.", "error"); return; }
+      const catRouting = ensureCatRouting(cat);
+      if (catRouting[name]) { showToast("Sub-component already exists.", "error"); return; }
+      catRouting[name] = [{ stage: "Cutting Bandsaw", wc: "BANDSAW (G1)" }];
+      addAudit("SUBCARD_ADD", cat, `+${name}`);
+      document.getElementById("newSubcardName").value = "";
+      saveState();
+      populateRouteSubcards();
+      document.getElementById("routeSubcardSelect").value = name;
+      renderAll();
+      showToast(`Added sub-component "${name}" to ${cat}`, "success");
+    }
+
+    function renameSubcard() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const cat = document.getElementById("routeCatSelect").value;
+      const oldName = document.getElementById("routeSubcardSelect").value;
+      const newName = document.getElementById("newSubcardName").value.trim();
+      const catRouting = ensureCatRouting(cat);
+      if (!oldName || !catRouting[oldName]) return;
+      if (!newName) { showToast("Type the new name in New Sub-Component Name.", "error"); return; }
+      if (catRouting[newName] && newName !== oldName) { showToast("Name already in use.", "error"); return; }
+
+      const updated = {};
+      Object.keys(catRouting).forEach(k => {
+        if (k === oldName) updated[newName] = catRouting[oldName];
+        else updated[k] = catRouting[k];
+      });
+      state.routing[cat] = updated;
+      if (activeDashSubcard === oldName) activeDashSubcard = newName;
+      addAudit("SUBCARD_RENAME", cat, `${oldName} -> ${newName}`);
+      document.getElementById("newSubcardName").value = "";
+      saveState();
+      populateRouteSubcards();
+      document.getElementById("routeSubcardSelect").value = newName;
+      renderAll();
+      showToast(`Renamed to "${newName}"`, "success");
+    }
+
+    function deleteSubcard() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const cat = document.getElementById("routeCatSelect").value;
+      const name = document.getElementById("routeSubcardSelect").value;
+      const catRouting = ensureCatRouting(cat);
+      const keys = Object.keys(catRouting);
+      if (keys.length <= 1) { showToast("Keep at least one sub-component per CAT.", "error"); return; }
+      delete catRouting[name];
+      if (activeDashSubcard === name) activeDashSubcard = "";
+      addAudit("SUBCARD_DEL", cat, `Removed ${name}`);
+      saveState();
+      populateRouteSubcards();
+      renderAll();
+      showToast(`Removed sub-component "${name}"`, "success");
+    }
+
+    function renderRoutingEditor() {
+      const cat = document.getElementById("routeCatSelect").value;
+      const sub = document.getElementById("routeSubcardSelect").value;
+      const stages = (getSubcards(cat)[sub]) || [];
+      document.getElementById("routingEditorTable").innerHTML = stages.map((st, i) => `
+        <tr>
+          <td>${i + 1}</td><td><strong>${st.stage}</strong></td><td>${st.wc}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="moveRouteStage('${cat}','${sub.replace(/'/g, "\\'")}',${i},-1)">↑</button>
+            <button class="btn btn-outline btn-sm" onclick="moveRouteStage('${cat}','${sub.replace(/'/g, "\\'")}',${i},1)">↓</button>
+            <button class="btn btn-danger btn-sm" onclick="delRouteStage('${cat}','${sub.replace(/'/g, "\\'")}',${i})">Del</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function addRoutingStage() {
+      if (!isAdminUnlocked) return;
+      const cat = document.getElementById("routeCatSelect").value;
+      const sub = document.getElementById("routeSubcardSelect").value;
+      const stage = document.getElementById("newStageName").value.trim();
+      const wc = document.getElementById("newStageWC").value;
+      if (!stage) return;
+      state.routing[cat][sub].push({ stage, wc });
+      addAudit("ROUTE_ADD", cat, `${sub}: +${stage}`);
+      document.getElementById("newStageName").value = "";
+      saveState(); renderAll();
+    }
+
+    function moveRouteStage(cat, sub, i, dir) {
+      if (!isAdminUnlocked) return;
+      const arr = state.routing[cat][sub];
+      const t = i + dir;
+      if (t < 0 || t >= arr.length) return;
+      [arr[i], arr[t]] = [arr[t], arr[i]];
+      saveState(); renderAll();
+    }
+
+    function delRouteStage(cat, sub, i) {
+      if (!isAdminUnlocked) return;
+      state.routing[cat][sub].splice(i, 1);
+      saveState(); renderAll();
+    }
+
+    function handleAddBom(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const fg = document.getElementById("bomFgCat").value;
+      const child = document.getElementById("bomChildCode").value.trim().toUpperCase();
+      const desc = document.getElementById("bomChildDesc").value.trim();
+      const qty = Number(document.getElementById("bomQty").value);
+      if (!child || isNaN(qty) || qty <= 0) return;
+
+      const existing = state.bom.find(b => b.fg === fg && b.child === child);
+      if (existing) {
+        const oldQty = existing.qty;
+        existing.desc = desc || existing.desc;
+        existing.qty = qty;
+        addAudit("BOM_UPDATE", fg, `${child} Qty/FG: ${oldQty} -> ${qty}`);
+        showToast(`Updated BOM ${fg} → ${child}`, "success");
+      } else {
+        state.bom.push({ fg, child, desc, qty });
+        addAudit("BOM_ADD", fg, `+${child} (×${qty})`);
+        showToast(`Mapped ${child} to ${fg}`, "success");
+      }
+      saveState(); e.target.reset(); renderAll();
+    }
+
+    function updateBomQty(index, newVal) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const qty = Number(newVal);
+      if (isNaN(qty) || qty <= 0) { showToast("Enter a positive Qty/FG.", "error"); renderBomEditor(); return; }
+      const item = state.bom[index];
+      if (!item) return;
+      const oldQty = item.qty;
+      if (oldQty === qty) return;
+      item.qty = qty;
+      addAudit("BOM_EDIT", item.fg, `${item.child} Qty/FG: ${oldQty} -> ${qty}`);
+      saveState(); renderAll();
+      showToast(`Updated ${item.child} Qty/FG to ${qty}`, "success");
+    }
+
+    function deleteBomItem(index) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const item = state.bom[index];
+      state.bom.splice(index, 1);
+      addAudit("BOM_DEL", item?.fg || "BOM", `Removed ${item?.child}`);
+      saveState(); renderAll();
+      showToast("BOM mapping removed.", "success");
+    }
+
+    function renderBomEditor() {
+      const tbody = document.getElementById("bomEditorTable");
+      if (!tbody) return;
+      const q = (document.getElementById("bomFilterInput")?.value || "").trim().toLowerCase();
+      const rows = state.bom
+        .map((b, idx) => ({ b, idx }))
+        .filter(({ b }) => !q || b.fg.toLowerCase().includes(q) || b.child.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q));
+      tbody.innerHTML = rows.length ? rows.map(({ b, idx }) => `
+        <tr>
+          <td><strong>${b.fg}</strong></td>
+          <td class="mono">${b.child}</td>
+          <td>${b.desc}</td>
+          <td class="num"><input type="number" min="0.01" step="0.01" value="${b.qty}" onchange="updateBomQty(${idx}, this.value)" style="width:85px;padding:4px 6px;border:1px solid var(--steel);border-radius:4px;text-align:right;background:#FFFDF0;font-weight:700;" /></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteBomItem(${idx})">Remove</button></td>
+        </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No BOM mappings match filter.</td></tr>`;
+    }
+
+    function handleAddRmBom(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const fg = document.getElementById("rmBomFgCat").value;
+      const spec = document.getElementById("rmBomSpec").value.trim().toUpperCase();
+      const desc = document.getElementById("rmBomDesc").value.trim();
+      const unit = document.getElementById("rmBomUnit").value.trim() || "Kg";
+      const qty = Number(document.getElementById("rmBomQty").value);
+      if (!spec || isNaN(qty) || qty <= 0) return;
+
+      const existing = state.rmBom.find(r => r.fg === fg && r.spec === spec);
+      if (existing) {
+        const oldQty = existing.qty;
+        existing.desc = desc || existing.desc;
+        existing.unit = unit;
+        existing.qty = qty;
+        addAudit("RM_BOM_UPDATE", fg, `${spec} Qty/FG: ${oldQty} -> ${qty}`);
+        showToast(`Updated RM BOM ${fg} → ${spec}`, "success");
+      } else {
+        state.rmBom.push({ fg, spec, desc, unit, qty });
+        addAudit("RM_BOM_ADD", fg, `+${spec} (${qty} ${unit})`);
+        showToast(`Added RM rule ${spec} to ${fg}`, "success");
+      }
+      saveState(); e.target.reset(); renderAll();
+    }
+
+    function updateRmBomQty(index, newVal) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const qty = Number(newVal);
+      if (isNaN(qty) || qty <= 0) { showToast("Enter a positive Qty/FG.", "error"); renderRmBomEditor(); return; }
+      const item = state.rmBom[index];
+      if (!item) return;
+      const oldQty = item.qty;
+      if (oldQty === qty) return;
+      item.qty = qty;
+      addAudit("RM_BOM_EDIT", item.fg, `${item.spec} Qty/FG: ${oldQty} -> ${qty}`);
+      saveState(); renderAll();
+      showToast(`Updated ${item.spec} Qty/FG to ${qty}`, "success");
+    }
+
+    function deleteRmBomItem(index) {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const item = state.rmBom[index];
+      state.rmBom.splice(index, 1);
+      addAudit("RM_BOM_DEL", item?.fg || "RM_BOM", `Removed ${item?.spec}`);
+      saveState(); renderAll();
+      showToast("RM BOM rule removed.", "success");
+    }
+
+    function renderRmBomEditor() {
+      const tbody = document.getElementById("rmBomEditorTable");
+      if (!tbody) return;
+      tbody.innerHTML = state.rmBom.length ? state.rmBom.map((r, idx) => {
+        const sku = state.skus.find(s => s.cat === r.fg);
+        const pend = sku ? Math.max(0, sku.target - getCumDispatch(sku.cat)) : 0;
+        const estNeed = (pend * Number(r.qty)).toFixed(2);
+        return `<tr>
+          <td><strong>${r.fg}</strong></td>
+          <td class="mono">${r.spec}</td>
+          <td>${r.desc}</td>
+          <td>${r.unit}</td>
+          <td class="num"><input type="number" min="0.001" step="0.001" value="${r.qty}" onchange="updateRmBomQty(${idx}, this.value)" style="width:85px;padding:4px 6px;border:1px solid var(--steel);border-radius:4px;text-align:right;background:#FFFDF0;font-weight:700;" /></td>
+          <td class="num">${estNeed} ${r.unit}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteRmBomItem(${idx})">Remove</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No RM BOM rules configured yet.</td></tr>`;
+    }
+
+    function renderAdminMasters() {
+      document.getElementById("supplierMasterTable").innerHTML = state.suppliers.map(s => `
+        <tr><td><strong>${s.code}</strong></td><td>${s.category}</td><td>${s.name}</td></tr>
+      `).join("");
+      renderBomEditor();
+      renderRmBomEditor();
+      renderSkuMasterTable();
+      renderShiftRulesTable();
+      renderAdminAuditLog();
+    }
+
+    function handleAddOrUpdateSku(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const cat = document.getElementById("skuCatInput").value.trim().toUpperCase();
+      const desc = document.getElementById("skuDescInput").value.trim();
+      const group = document.getElementById("skuGroupInput").value.trim();
+      const target = Math.max(0, Number(document.getElementById("skuTargetInput").value || 0));
+      const openingDisp = Math.max(0, Number(document.getElementById("skuOpeningInput").value || 0));
+      const tpl = document.getElementById("skuTplInput").value;
+      if (!cat) return;
+
+      const existing = state.skus.find(s => s.cat === cat);
+      if (existing) {
+        existing.desc = desc;
+        existing.group = group;
+        existing.target = target;
+        existing.openingDisp = openingDisp;
+        addAudit("SKU_UPDATE", cat, `Updated ${desc} (Target:${target}, Open:${openingDisp})`);
+        showToast(`Updated SKU ${cat}`, "success");
+      } else {
+        state.skus.push({ cat, desc, group, target, openingDisp });
+        state.routing[cat] = JSON.parse(JSON.stringify(SUBCARD_TEMPLATES[tpl] || SUBCARD_TEMPLATES.pole));
+        addAudit("SKU_ADD", cat, `Added ${desc} with template ${tpl}`);
+        showToast(`Added SKU ${cat}`, "success");
+      }
+      saveState(); e.target.reset(); renderAll();
+    }
+
+    function deleteSku(cat) {
+      if (!isAdminUnlocked) return;
+      state.skus = state.skus.filter(s => s.cat !== cat);
+      delete state.routing[cat];
+      addAudit("SKU_DEL", cat, "Removed SKU & routing");
+      saveState(); renderAll();
+      showToast(`Removed SKU ${cat}`, "success");
+    }
+
+    function renderSkuMasterTable() {
+      const tbody = document.getElementById("skuMasterTable");
+      if (!tbody) return;
+      tbody.innerHTML = state.skus.map(s => `
+        <tr>
+          <td><strong>${s.cat}</strong></td>
+          <td>${s.desc}</td>
+          <td>${s.group}</td>
+          <td class="num">${Number(s.target).toLocaleString()}</td>
+          <td class="num">${Number(s.openingDisp || 0).toLocaleString()}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteSku('${s.cat}')">Remove</button></td>
+        </tr>`).join("");
+    }
+
+    function saveShiftRule() {
+      if (!isAdminUnlocked) return;
+      const wc = document.getElementById("shiftWcInput").value.trim().toUpperCase();
+      const shifts = document.getElementById("shiftListInput").value.split(",").map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (!wc || !shifts.length) { showToast("Enter Work Center and shifts.", "error"); return; }
+      state.shiftRules[wc] = shifts;
+      addAudit("SHIFT_RULE", wc, `Shifts: ${shifts.join("/")}`);
+      document.getElementById("shiftWcInput").value = "";
+      document.getElementById("shiftListInput").value = "";
+      saveState(); renderAll();
+      showToast(`Saved shift rule for ${wc}`, "success");
+    }
+
+    function deleteShiftRule(wc) {
+      if (!isAdminUnlocked) return;
+      delete state.shiftRules[wc];
+      addAudit("SHIFT_DEL", wc, "Removed shift rule");
+      saveState(); renderAll();
+    }
+
+    function adjustRmStock() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const code = document.getElementById("adjRmLot").value;
+      const newQty = Number(document.getElementById("adjRmQty").value);
+      const status = document.getElementById("adjRmStatus").value;
+      const reason = document.getElementById("adjRmReason").value.trim();
+      const lot = state.fifoLots.find(l => l.code === code);
+      if (!lot || isNaN(newQty) || newQty < 0 || !reason) {
+        showToast("Select a lot, enter a valid physical qty, and add a reason.", "error");
+        return;
+      }
+      const oldQty = lot.remQty;
+      const oldStatus = lot.status;
+      lot.remQty = Number(newQty.toFixed(2));
+      lot.status = lot.remQty === 0 ? "CONSUMED" : status;
+      addAudit("STOCK_ADJ_RM", code, `Qty: ${oldQty} -> ${lot.remQty} | Status: ${oldStatus} -> ${lot.status} | ${reason}`);
+      document.getElementById("adjRmQty").value = "";
+      document.getElementById("adjRmReason").value = "";
+      saveState(); renderAll();
+      showToast(`Adjusted RM lot ${code} to ${lot.remQty}`, "success");
+    }
+
+    function adjustChildStock() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const code = document.getElementById("adjCpCode").value.trim().toUpperCase();
+      const desc = document.getElementById("adjCpDesc").value.trim() || "Physical Audit Adj";
+      const delta = Number(document.getElementById("adjCpDelta").value);
+      const reason = document.getElementById("adjCpReason").value.trim();
+      if (!code || isNaN(delta) || delta === 0 || !reason) {
+        showToast("Enter child code, non-zero +/- qty delta, and reason.", "error");
+        return;
+      }
+      state.childInward.push({
+        id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        grn: "AUDIT-ADJ",
+        code,
+        desc,
+        supplier: "AUDIT",
+        lot: reason,
+        qty: delta
+      });
+      addAudit("STOCK_ADJ_CHILD", code, `Delta: ${delta > 0 ? "+" + delta : delta} | ${reason}`);
+      document.getElementById("adjCpCode").value = "";
+      document.getElementById("adjCpDesc").value = "";
+      document.getElementById("adjCpDelta").value = "";
+      document.getElementById("adjCpReason").value = "";
+      saveState(); renderAll();
+      showToast(`Posted child stock adjustment (${delta > 0 ? "+" + delta : delta}) for ${code}`, "success");
+    }
+
+    function renderShiftRulesTable() {
+      const tbody = document.getElementById("shiftRulesTable");
+      if (!tbody) return;
+      const entries = Object.entries(state.shiftRules || {});
+      tbody.innerHTML = entries.map(([wc, list]) => `
+        <tr>
+          <td><strong>${wc}</strong></td>
+          <td class="mono">${list.join(", ")}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteShiftRule('${wc}')">Remove</button></td>
+        </tr>`).join("");
+    }
+
+    function renderAdminAuditLog() {
+      const tbody = document.getElementById("adminAuditTable");
+      if (!tbody) return;
+      const q = (document.getElementById("adminAuditFilter")?.value || "").trim().toLowerCase();
+      const rows = state.auditLogs.filter(a =>
+        !q || a.action.toLowerCase().includes(q) || a.entity.toLowerCase().includes(q) || a.details.toLowerCase().includes(q)
+      );
+      tbody.innerHTML = rows.slice(0, 100).map(a => `
+        <tr><td>${a.ts}</td><td>${a.actor}</td><td><span class="status status-info">${a.action}</span></td><td><strong>${a.entity}</strong></td><td>${a.details}</td></tr>
+      `).join("");
+    }
+
+    function resetErpToDefaults() {
+      if (!isAdminUnlocked) return;
+      state = getDefaultState();
+      addAudit("RESET_DEFAULTS", "ERP", "Reset master & transaction state to defaults");
+      saveState(); renderAll();
+      showToast("ERP reset to defaults.", "success");
+    }
+
+    function rolloverMonth() {
+      if (!isAdminUnlocked) { showToast("Unlock Admin (VPE2026).", "error"); return; }
+      const label = (document.getElementById("rolloverMonthLabel")?.value || "").trim() || new Date().toISOString().slice(0, 7);
+      downloadBackup();
+      state.monthLabel = label.toUpperCase();
+      state.skus.forEach(s => {
+        s.openingDisp = 0; // Start new month Dispatched at 0
+        s.target = 0;      // Clear last month's Target so Pending also resets to 0
+      });
+      state.prodLogs = [];
+      state.dispatchLogs = [];
+      state.fifoLots = state.fifoLots.filter(l => Number(l.remQty) > 0);
+      addAudit("MONTH_ROLLOVER", state.monthLabel, "Downloaded backup, updated month label, reset Dispatched & Pending to 0, kept open FIFO lots");
+      saveState(); renderAll();
+      showToast(`Rolled over to ${state.monthLabel} — Dispatched & Pending reset to 0 (backup downloaded).`, "success");
+    }
+
+    function onPrintCatChange() {
+      const cat = document.getElementById("prCat").value;
+      const subs = Object.keys(getSubcards(cat));
+      const el = document.getElementById("prSubcard");
+      if (!el) return;
+      el.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+      renderPrintForms();
+    }
+
+    function renderPrintForms() {
+      const date = document.getElementById("prDate").value || new Date().toISOString().slice(0, 10);
+      const cat = document.getElementById("prCat").value;
+      const sub = document.getElementById("prSubcard").value;
+      const lot = document.getElementById("prLot").value || "-";
+      const qty = document.getElementById("prQty").value || 0;
+      const sku = state.skus.find(s => s.cat === cat) || state.skus[0];
+      const pend = Math.max(0, sku.target - getCumDispatch(sku.cat));
+      const stages = (getSubcards(sku.cat)[sub]) || [];
+
+      document.getElementById("jcDate").textContent = "Date: " + date;
+      document.getElementById("jcCat").textContent = sku.cat;
+      document.getElementById("jcSubcard").textContent = sub;
+      document.getElementById("jcQty").textContent = qty + " pcs";
+      document.getElementById("jcDesc").textContent = sku.desc;
+      document.getElementById("jcLot").textContent = lot;
+      document.getElementById("jcPending").textContent = pend.toLocaleString() + " pcs";
+      document.getElementById("jcStagesBody").innerHTML = stages.map((st, i) => `
+        <tr><td>${i + 1}</td><td>${st.stage}</td><td>${st.wc}</td><td></td><td></td><td></td><td></td></tr>
+      `).join("");
+
+      document.querySelectorAll(".tagDate").forEach(el => el.textContent = date);
+      document.querySelectorAll(".tagCat").forEach(el => el.textContent = sku.cat);
+      document.querySelectorAll(".tagSub").forEach(el => el.textContent = sub);
+      document.querySelectorAll(".tagLot").forEach(el => el.textContent = lot);
+      document.querySelectorAll(".tagQty").forEach(el => el.textContent = qty + " pcs");
+    }
+
+    function showPrintMode(mode) {
+      document.getElementById("a4JobCard").style.display = (mode === "both" || mode === "job") ? "block" : "none";
+      document.getElementById("a4TagsSheet").style.display = (mode === "both" || mode === "tag") ? "block" : "none";
+    }
+
+    function printA4() {
+      renderPrintForms();
+      const jobEl = document.getElementById("a4JobCard");
+      const tagEl = document.getElementById("a4TagsSheet");
+      const showJob = jobEl && jobEl.style.display !== "none";
+      const showTag = tagEl && tagEl.style.display !== "none";
+      const htmlContent = (showJob ? jobEl.outerHTML : "") + (showTag ? tagEl.outerHTML : "");
+      const doc = buildStandalonePrintHtml(htmlContent, true);
+
+      const win = window.open("", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(doc);
+        win.document.close();
+        showToast("Opened A4 Job Card in a new tab for printing.", "success");
+        return;
+      }
+
+      // Fallback if pop-up is blocked in Chrome
+      try {
+        window.print();
+        showToast("Opening print dialog... If blocked, click '⬇ Download A4 HTML' and open in Chrome.", "info");
+      } catch (err) {
+        showToast("Pop-up & print blocked. Click '⬇ Download A4 HTML' to print in Chrome.", "error");
+      }
+    }
+
+    function buildStandalonePrintHtml(bodyHtml, autoPrint = false) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VPE A4 Job Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; color: #000; background: #fff; padding: 10mm; font-size: 12px; }
+    .a4-sheet { width: 100%; max-width: 190mm; margin: 0 auto 12mm auto; page-break-after: always; }
+    .a4-sheet:last-child { page-break-after: auto; }
+    .a4-title-bar { background: #1F4E79; color: #fff; padding: 9px 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .a4-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11.5px; }
+    .a4-table th, .a4-table td { border: 1px solid #334155; padding: 5px 7px; color: #000; }
+    .a4-table th { background: #E2E8F0; color: #0F172A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .mono { font-family: monospace; }
+    .tag-box { border: 2px solid #000; margin-bottom: 14px; }
+    .tag-header-red { background: #B91C1C; color: #fff; padding: 8px 12px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tag-header-green { background: #15803D; color: #fff; padding: 8px 12px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tag-body { padding: 10px; }
+    .sig-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; text-align: center; font-size: 11.5px; }
+    .sig-line { border-top: 1px solid #000; padding-top: 3px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  ${bodyHtml}
+  ${autoPrint ? `<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>` : ""}
+</body>
+</html>`;
+    }
+
+    function downloadPrintableA4() {
+      renderPrintForms();
+      const jobEl = document.getElementById("a4JobCard");
+      const tagEl = document.getElementById("a4TagsSheet");
+      const showJob = jobEl && jobEl.style.display !== "none";
+      const showTag = tagEl && tagEl.style.display !== "none";
+      const htmlContent = (showJob ? jobEl.outerHTML : "") + (showTag ? tagEl.outerHTML : "");
+      const doc = buildStandalonePrintHtml(htmlContent, true);
+      const blob = new Blob([doc], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const cat = (document.getElementById("prCat").value || "JOBCARD").replace(/[^A-Z0-9_-]/gi, "_");
+      a.download = `VPE_A4_${cat}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Downloaded VPE_A4_${cat}.html — open it in Chrome to print.`, "success");
+    }
+
+    function downloadBackup() {
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `VPE_ERP_${today}_BKUP.json`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast(`Saved VPE_ERP_${today}_BKUP.json`, "success");
+    }
+
+    function downloadAuditCSV() {
+      const hdr = "Timestamp,Actor,Action,Entity,Details\n";
+      const rows = state.auditLogs.map(a => `"${a.ts}","${a.actor}","${a.action}","${a.entity}","${String(a.details).replace(/"/g, '""')}"`).join("\n");
+      const blob = new Blob([hdr + rows], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `VPE_AUDIT_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast("Audit CSV exported.", "success");
+    }
+
+    function downloadStockAuditCSV() {
+      const today = new Date().toISOString().slice(0, 10);
+      const hdr = "Type,Code,Parent/Ref,Description/Spec,Status,ERP_Qty,M1_Need,Physical_Count,Variance,Remarks\n";
+      const rmRows = state.fifoLots.map(l =>
+        `"RM_FIFO","${l.code}","${l.parentCode || l.tc}","${l.spec}","${l.status}","${l.remQty}","","","",""`
+      );
+      const childRows = computeChildStock().map(c => {
+        const bal = c.inward - c.consumed;
+        const st = bal < c.required ? "SHORTAGE" : "OK";
+        return `"CHILD_PART","${c.code}","${c.fgs.join(" ")}","${String(c.desc).replace(/"/g, '""')}","${st}","${bal}","${c.required}","","",""`;
+      });
+      const csv = hdr + [...rmRows, ...childRows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `VPE_STOCK_AUDIT_${today}.csv`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast(`Exported VPE_STOCK_AUDIT_${today}.csv`, "success");
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data.skus || !data.fifoLots) throw new Error("Invalid backup");
+          if (!Array.isArray(data.rmBom)) data.rmBom = getDefaultState().rmBom;
+          state = data;
+          addAudit("RESTORE", "ERP", `Restored ${file.name}`);
+          saveState(); renderAll(); showToast("Backup restored!", "success");
+        } catch { showToast("Invalid backup JSON.", "error"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      const mLabel = (state.monthLabel || "NOV 2026").toUpperCase();
+      const hdrBadge = document.getElementById("headerMonthBadge");
+      if (hdrBadge) hdrBadge.textContent = `M-1: ${mLabel} (${state.skus.length} CAT Nos.)`;
+      const dispHdr = document.getElementById("dispatchMonthHeading");
+      if (dispHdr) dispHdr.textContent = `M-1 ${mLabel} Summary (All ${state.skus.length} CAT Nos.) — Editable Monthly Targets`;
+      populateSelects();
+      renderDashboard();
+      renderInward();
+      renderProdAndAudit();
+      renderDispatch();
+      renderAutoConsumption();
+      renderAdminMasters();
+      renderPrintForms();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const today = new Date().toISOString().slice(0, 10);
+      ["rmDate", "prodDate", "dispDate", "prDate"].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+      try {
+        renderAll();
+      } catch (err) {
+        console.error("ERP startup error:", err);
+        showToast("Startup warning: check console or Reset Defaults in Admin.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
